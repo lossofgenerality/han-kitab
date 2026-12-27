@@ -11551,6 +11551,12 @@ breakthrough in the Sinicization of Islam in China.</p>
         tmp.querySelectorAll('p,li,td,.notes,figcaption').forEach((el) => {
           const t = el.textContent.replace(/\s+/g, ' ').trim(); if (t.length > 25) INDEX.push({ doc: d.id, sec: s.id, title: s.title, t });
         });
+        /* A table row keeps its short cells together: a name, its dates and its work
+           must be found together, not only a long description cell. */
+        tmp.querySelectorAll('tr').forEach((tr) => {
+          const t = [...tr.children].map((c) => c.textContent.replace(/\s+/g, ' ').trim()).filter(Boolean).join(' | ');
+          if (t.length > 25) INDEX.push({ doc: d.id, sec: s.id, title: s.title, t });
+        });
       });
       const z = ZH[d.id] && ZH[d.id].sections;
       if (z) Object.entries(z).forEach(([sid, v]) => (v.text || '').split(/\n{2,}/).forEach((t) => { if (t.trim()) INDEX.push({ doc: d.id, sec: sid, title: sid + ' · 中文', t: t.trim() }); }));
@@ -11580,6 +11586,55 @@ breakthrough in the Sinicization of Islam in China.</p>
     for (const l of found) for (const e of l) score.set(e, (score.get(e) || 0) + 1 / Math.sqrt(l.length));
     return [...score].sort((a, b) => b[1] - a[1]).slice(0, max).map((x) => x[0]);
   }
+
+  /* Names, works and terms, with every spelling that a cited source can show. The table of
+     forms and sources is in @han-kitab-names-1.ff. A question or search that holds any one
+     spelling is searched under all of them. */
+  const NAME_GROUPS = [
+    { id: 'wang-daiyu', forms: ['王岱輿', '王岱舆', 'Wang Daiyu', 'Wang Tai-yü'] },
+    { id: 'ma-zhu', forms: ['馬注', '马注', 'Ma Zhu'] },
+    { id: 'liu-zhi', forms: ['劉智', '刘智', 'Liu Zhi', 'Liu Chih', 'Liu Chai-lien', 'Liu Jielian', '劉介廉', '刘介廉'] },
+    { id: 'ma-dexin', forms: ['馬德新', '马德新', 'Ma Dexin', 'Yusuf Ma Fuchu', 'Ma Fuchu', '馬復初', '马复初'] },
+    { id: 'lan-xu', forms: ['藍煦', '蓝煦', 'Lan Xu', 'Lan Zixi'] },
+    { id: 'wang-jinyu', forms: ['王金玉', 'Wang Jinyu'] },
+    { id: 'zhengjiao-zhenquan', forms: ['正教真詮', '正教真诠', 'Zhengjiao zhenquan', 'The Real Commentary on the True Teaching'] },
+    { id: 'qingzhen-daxue', forms: ['清真大學', '清真大学', 'Qingzhen daxue', 'The Great Learning of the Pure and Real'] },
+    { id: 'qingzhen-zhinan', forms: ['清真指南', 'Qingzhen zhinan', 'The Compass of Islam'] },
+    { id: 'tianfang-xingli', forms: ['天方性理', 'Tianfang xingli', 'Nature and Principle in Islam'] },
+    { id: 'tianfang-dianli', forms: ['天方典禮', '天方典礼', 'Tianfang dianli', 'Islamic Ritual (Selected Essentials Explained)'] },
+    { id: 'tianfang-zhisheng-shilu', forms: ['天方至聖實錄', '天方至圣实录', 'Tianfang zhisheng shilu', 'The True Annals of the Utmost Sage of Islam', 'The Arabian Prophet', 'The Arabian Prophet: A Life of Mohammed from Chinese and Arabic Sources'] },
+    { id: 'sidian-yaohui', forms: ['四典要會', '四典要会', 'Sidian yaohui', 'Four essentials of the faith'] },
+    { id: 'tianfang-zhengxue', forms: ['天方正學', '天方正学', 'Tianfang zhengxue'] },
+    { id: 'han-kitab', forms: ['漢克塔布', '汉克塔布', 'Han Kitab', 'Hàn kètǎbù'] },
+    { id: 'yiru-quanjing', forms: ['以儒詮經', '以儒诠经', 'Yi Ru quan jing', 'yǐ Rú quán jīng', 'interpreting the scriptures through Confucianism', '以儒诠伊', '以伊诠儒', '用儒释教'] },
+    { id: 'yiru-huitong', forms: ['伊儒會通', '伊儒会通', 'Yiru Huitong', 'the convergence of Islam and Confucianism'] },
+    { id: 'huiru', forms: ['回儒', 'Huiru', 'Muslim Confucians'] }
+  ];
+  function nameNorm(s) {
+    return s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[’']/g, "'").replace(/\s+/g, ' ').trim();
+  }
+  function nameFormIn(q, form) {
+    const qn = nameNorm(q), fn = nameNorm(form);
+    if (/[\u3400-\u9fff]/.test(fn)) return qn.includes(fn);
+    const body = fn.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/[\s-]+/g, '[\\s-]*');
+    return new RegExp('(^|[^a-z0-9])' + body + '($|[^a-z0-9])', 'i').test(qn);
+  }
+  function nameGroupsIn(q) {
+    return NAME_GROUPS.filter((g) => g.forms.some((f) => nameFormIn(q, f)));
+  }
+  function searchNames(q, max) {
+    if (!INDEX) buildIndex();
+    const groups = nameGroupsIn(q);
+    if (!groups.length) return null;
+    const forms = [...new Set(groups.flatMap((g) => g.forms))];
+    const scored = [];
+    for (const e of INDEX) {
+      let score = 0;
+      for (const f of forms) if (nameFormIn(e.t, f)) score++;
+      if (score) scored.push([score, e]);
+    }
+    return scored.sort((a, b) => b[0] - a[0]).slice(0, max).map((x) => x[1]);
+  }
   const esc = (s) => s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
   function snippet(t, q) {
     const low = t.toLowerCase(), w = q.toLowerCase().split(/\s+/)[0]; let i = Math.max(0, low.indexOf(w) - 120);
@@ -11589,7 +11644,7 @@ breakthrough in the Sinicization of Islam in China.</p>
   }
   $('#sForm').onsubmit = (e) => {
     e.preventDefault(); const q = $('#sIn').value.trim(); if (!q) return;
-    const hits = search(q), out = $('#sOut');
+    const known = searchNames(q, 40), hits = known && known.length ? known : search(q), out = $('#sOut');
     out.innerHTML = hits.length ? `<div class="src">${hits.length} result${hits.length > 1 ? 's' : ''}</div>` : '<span class="pending">Nothing found.</span>';
     hits.forEach((h) => {
       const d = DOCS.find((x) => x.id === h.doc), el = document.createElement('div'); el.className = 'hit';
@@ -11677,7 +11732,12 @@ breakthrough in the Sinicization of Islam in China.</p>
     addMsg('me', q);
     const STOP = new Set('a an and are as at be by did do does for from had has have how in is it its of on or that the this to was were what when where which who whom why with about tell me please he she they his her their you your i we can could say says said there'.split(' '));
     const kw = q.replace(/[?？!.,，。:;'"“”‘’()]/g, ' ').split(/\s+/).filter((w) => w && !STOP.has(w.toLowerCase()) && (w.length > 1 || /[\u3400-\u9fff]/.test(w))).slice(0, 6);
-    const hits = /[㐀-鿿]{2}/.test(q) ? searchPairs(q, 6) : search(kw.join(' ') || q, 6, kw.length > 1);
+    /* The name list orders by a name, not by date. Questions that ask for the latest or
+       the most recent keep the existing word search, so the dated official passage is not
+       pushed out by the definition of a name. */
+    const dateQuestion = /\b(?:latest|last|most recent|newest)\b|最新|最近|最後|最后/i.test(q);
+    const known = dateQuestion ? null : searchNames(q, 6);
+    const hits = known && known.length ? known : (/[㐀-鿿]{2}/.test(q) ? searchPairs(q, 6) : search(kw.join(' ') || q, 6, kw.length > 1));
     const passages = () => hits.length ? 'Passages from the texts:\n\n' + hits.slice(0, 4).map((h) => `• ${h.t.slice(0, 420)}${h.t.length > 420 ? '…' : ''}\n   (${DOCS.find((d) => d.id === h.doc).title} · ${h.title})`).join('\n\n') : 'I found no passage for that. Try other words.';
     if (navigator.onLine === false || !ASK_URL) { addMsg('bot', passages()); return; }
     const wait = addMsg('bot wait', 'Reading the texts…');
