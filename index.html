@@ -20,8 +20,7 @@ window.HANKITAB_VOICE = window.HANKITAB_VOICE || {
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Han Kitab · 漢克塔布</title>
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#1F5C4F" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0F1715" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#FA8F2B">
 <meta name="description" content="Han Kitab reader: Chinese Islamic classics, translations, research and an ask-the-texts guide. Computational Classnotes.">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -30,29 +29,76 @@ window.HANKITAB_VOICE = window.HANKITAB_VOICE || {
 <meta name="apple-mobile-web-app-title" content="Han Kitab">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,400;0,600;1,400&family=Noto+Serif+TC:wght@400;600&family=Inter:wght@400;500;600&display=swap">
+<script>
+/* The page starts dark or light as the device is set; once the reader has chosen, the choice is kept in this browser.
+   Fast mode is on by default on small touch screens: the web fonts are then not loaded at all.
+   Both run before anything is drawn, so that the page never flashes in the wrong colours. */
+(function () {
+  const root = document.documentElement, device = matchMedia('(prefers-color-scheme: dark)');
+  const kept = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+  let chosen = kept('hk-theme');
+  function paint() {
+    const dark = chosen ? chosen === 'dark' : device.matches;
+    root.classList.toggle('dark', dark);
+    document.querySelector('meta[name="theme-color"]').content = dark ? '#121417' : '#FA8F2B';
+    const b = document.getElementById('themeBtn'); if (!b) return;
+    b.textContent = dark ? '☀️' : '🌙'; b.title = dark ? 'Light mode' : 'Dark mode'; b.setAttribute('aria-label', b.title);
+  }
+  paint();
+  document.addEventListener('DOMContentLoaded', () => {
+    paint();
+    document.getElementById('themeBtn').onclick = () => { chosen = root.classList.contains('dark') ? 'light' : 'dark'; try { localStorage.setItem('hk-theme', chosen); } catch (e) {} paint(); };
+  });
+  device.addEventListener('change', paint);
+  window.addEventListener('storage', (e) => { if (e.key === 'hk-theme') { chosen = e.newValue; paint(); } });
+  const f = kept('hk-fast');
+  const fast = f === null ? (matchMedia('(pointer:coarse)').matches && Math.min(screen.width, screen.height) < 820) : f === '1';
+  root.classList.toggle('fast', fast);
+  if (!fast) {
+    const l = document.createElement('link'); l.rel = 'stylesheet';
+    l.href = 'https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,400;0,600;1,400&family=Noto+Serif+TC:wght@400;600&family=Inter:wght@400;500;600&family=IBM+Plex+Sans:wght@400;600;700&display=swap';
+    document.head.appendChild(l);
+  }
+})();
+</script>
 <style>
 :root{
-  --bg:#F4F1EA; --surface:#FFFDF8; --fg:#1E2421; --muted:#5E6A64; --line:#DDD6C8;
-  --accent:#1F5C4F; --accent2:#B0812F; --soft:#E7EFEB; --zh:"Noto Serif TC","Noto Serif CJK TC","PingFang TC","Songti TC",serif;
+  --bg:#F3F1E8; --surface:#FFFDF7; --fg:#1C231F; --muted:#5D6A62; --line:#DCD6C6;
+  --accent:#1B5E3B; --onaccent:#fff; --accent2:#B9832B; --soft:#E5EFE7; --zh:"Noto Serif TC","Noto Serif CJK TC","PingFang TC","Songti TC",serif;
   --serif:"Crimson Pro","Noto Serif TC",Georgia,serif; --sans:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
   --fs:19px;
 }
-@media (prefers-color-scheme: dark){ :root{
-  --bg:#0F1715; --surface:#16201D; --fg:#E7ECE9; --muted:#9AA9A2; --line:#2A3833; --accent:#6FC2AC; --accent2:#E0B666; --soft:#1C2925; } }
+@media screen{ html.dark{ color-scheme:dark; --onaccent:#0E1712;
+  --bg:#0E1712; --surface:#15201A; --fg:#E6ECE8; --muted:#98A89E; --line:#29382F; --accent:#74C99A; --accent2:#E3B866; --soft:#1B2A21; } }
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--sans)}
 body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
-header.top{position:sticky;top:0;z-index:20;background:var(--accent);color:#fff;display:flex;align-items:center;gap:12px;padding:10px 16px;flex-wrap:wrap}
-@media (prefers-color-scheme: dark){ header.top{background:#12352D} }
-.brand{display:flex;align-items:center;gap:10px;font-weight:600;letter-spacing:.3px}
-.brand .seal{width:34px;height:34px;border-radius:7px;background:#fff;color:var(--accent);display:grid;place-items:center;font-family:var(--zh);font-weight:600;font-size:15px;line-height:1}
-@media (prefers-color-scheme: dark){ .brand .seal{background:#E7ECE9;color:#12352D} }
-.brand small{display:block;font-weight:400;opacity:.85;font-size:12px}
-nav.tabs{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
-nav.tabs button{background:transparent;border:1px solid rgba(255,255,255,.35);color:#fff;padding:7px 13px;border-radius:999px;font:500 14px var(--sans);cursor:pointer}
-nav.tabs button[aria-selected=true]{background:#fff;color:var(--accent)}
-main{max-width:1180px;margin:0 auto;padding:18px 16px 60px}
+/* the top bar, in the format of the Free Form site: light, one row, the mark with the name beneath it, orange buttons at the right */
+header.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:8px 12px;padding:8px 24px;flex-wrap:wrap;background:#fff;color:#18202b;border-bottom:3px solid #fa8f2b;font-family:"IBM Plex Sans",Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header.top .brand{display:flex;flex-direction:column;align-items:flex-start;gap:3px;color:inherit;text-decoration:none;font-weight:800;font-size:11px;letter-spacing:.2px;line-height:1.15;white-space:nowrap}
+header.top .brand svg{width:42px;height:42px;flex:none;display:block}
+header.top .brand em{font-style:normal;color:#a5530b}
+header.top nav{display:flex;gap:2px;margin:0 6px}
+header.top nav button,header.top nav a{background:none;border:0;border-bottom:3px solid transparent;border-radius:8px;color:inherit;padding:5px 9px 4px;font:600 14px/1.2 "IBM Plex Sans",Inter,system-ui,sans-serif;text-decoration:none;text-align:center;cursor:pointer;flex:none}
+header.top nav button:hover,header.top nav a:hover{background:rgba(250,143,43,.14)}
+header.top nav [aria-selected=true],header.top nav a.on{border-bottom-color:#fa8f2b}
+header.top i{display:block;font-style:normal;font-size:11px;font-weight:400;color:#4a4a50}
+header.top .hbtns{display:flex;gap:8px;margin-left:auto}
+header.top .hbtns button{background:#fa8f2b;border:1px solid #e07610;border-radius:8px;color:#18202b;padding:4px 10px;font:700 13px/1.2 "IBM Plex Sans",Inter,system-ui,sans-serif;cursor:pointer}
+header.top .hbtns button:hover{background:#ffa64f}
+header.top .hbtns button i{color:#18202b}
+header.top .hbtns .ink{background:#18202b;border-color:#18202b;color:#fff}
+header.top .hbtns .ink i{color:#fff}
+header.top .hbtns #themeBtn{width:36px;min-height:38px;padding:0;font-size:17px;line-height:1}
+header.top .hbtns button[hidden]{display:none}
+@media screen{ html.dark header.top{background:#121417;color:#eceae6} html.dark header.top nav i{color:#c8c8d0} html.dark header.top .brand em{color:#f0a25a}
+  html.dark header.top .hbtns .ink{background:#f3efe8;border-color:#f3efe8;color:#18202b} html.dark header.top .hbtns .ink i{color:#18202b} }
+@media (max-width:1240px){ header.top{padding:8px 16px 4px} header.top nav{order:3;width:100%;margin:0;overflow-x:auto;scrollbar-width:none} header.top nav::-webkit-scrollbar{display:none} }
+@media (max-width:480px){ header.top{padding:8px 10px 2px} header.top .brand .more{display:none} header.top .hbtns{gap:6px} }
+@media (max-width:388px){ header.top{column-gap:6px} header.top .hbtns{gap:4px} header.top .hbtns button{padding:4px 6px} header.top .hbtns #themeBtn{width:32px} }
+@media (max-width:345px){ header.top .hbtns i:not(#fastState){display:none} }
+@media print{ header.top{display:none} }
+main{max-width:1100px;margin:0 auto;padding:18px 16px 60px}
 section.view{display:none} section.view.on{display:block}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
@@ -63,24 +109,25 @@ section.view{display:none} section.view.on{display:block}
 .book p{margin:6px 0;color:var(--muted);font-size:14px;line-height:1.45}
 .tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:999px;background:var(--soft);color:var(--accent);margin-right:4px}
 .tag.warn{background:#F6E7C9;color:#7A5416}
-@media (prefers-color-scheme: dark){ .tag.warn{background:#3A2F1A;color:#E0B666} }
+@media screen{ html.dark .tag.warn{background:#3A2F1A;color:#E3B866} }
 h1.page{font-family:var(--serif);font-weight:600;font-size:30px;margin:6px 0 4px}
 p.lede{color:var(--muted);margin:0 0 16px;max-width:760px;line-height:1.5}
 .reader{display:grid;grid-template-columns:250px 1fr;gap:18px;align-items:start}
-.toc{position:sticky;top:70px;max-height:calc(100vh - 90px);overflow:auto;font-size:14px}
+.toc{position:sticky;top:94px;max-height:calc(100vh - 114px);overflow:auto;font-size:14px}
 .toc a{display:block;padding:5px 8px;border-radius:8px;color:var(--fg);text-decoration:none;line-height:1.3}
 .toc a:hover,.toc a.on{background:var(--soft);color:var(--accent)}
 .toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
 .toolbar button,.toolbar select,.btn{background:var(--surface);border:1px solid var(--line);color:var(--fg);padding:7px 12px;border-radius:10px;font:500 14px var(--sans);cursor:pointer}
 .btn{text-decoration:none;display:inline-block}
-.btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn.primary{background:var(--accent);color:var(--onaccent);border-color:var(--accent)}
 .toolbar .seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
 .toolbar .seg button{border:0;border-radius:0}
-.toolbar .seg button[aria-pressed=true]{background:var(--accent);color:#fff}
+.toolbar .seg button[aria-pressed=true]{background:var(--accent);color:var(--onaccent)}
 article.text{overflow-wrap:anywhere;font-family:var(--serif);font-size:var(--fs);line-height:1.62;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px 30px}
 article.text h1,article.text h2,article.text h3{font-family:var(--serif);line-height:1.25}
-article.text h2{font-size:1.45em;border-top:1px solid var(--line);padding-top:22px;margin-top:34px;scroll-margin-top:80px}
+article.text h2{font-size:1.45em;border-top:1px solid var(--line);padding-top:22px;margin-top:34px;scroll-margin-top:94px}
 article.text h2:first-child{border-top:0;margin-top:0;padding-top:0}
+.sec,article.text h3{scroll-margin-top:94px}
 article.text p{margin:.55em 0}
 article.text table{border-collapse:collapse;width:100%;font-size:.8em;font-family:var(--sans);margin:12px 0;display:block;overflow-x:auto}
 article.text td,article.text th{border:1px solid var(--line);padding:5px 8px;vertical-align:top}
@@ -96,29 +143,37 @@ article.text .titlepage h1{font-size:2em;margin:0}
 article.text .ednote{font:14px/1.5 var(--sans);background:var(--soft);border-radius:10px;padding:10px 14px}
 article.text .lines,article.text .dedication{text-align:center}
 article.text .index{columns:2;font-size:.8em;line-height:1.4}
-article.text mark{background:#F3DE9B;color:inherit;border-radius:3px}
+article.text mark{background:#F3DE9B;color:#1C231F;border-radius:3px}
 .zhcol{font-family:var(--zh);line-height:1.9}
 .par{display:grid;grid-template-columns:1fr 1fr;gap:20px}
 .par .zhpane{align-self:start;font-family:var(--zh);font-size:.95em;line-height:1.9;border-left:1px solid var(--line);padding-left:18px}
 .pending{color:var(--muted);font:14px/1.5 var(--sans);background:var(--soft);border-radius:10px;padding:10px 14px}
-.viewer{position:sticky;top:70px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px}
+.viewer{position:sticky;top:94px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px}
 .viewer .vbar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:8px;font:13px var(--sans)}
 .viewer .vbar button,.viewer .vbar select{padding:5px 9px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--fg);font:13px var(--sans);cursor:pointer}
-.viewer img{width:100%;height:auto;max-height:calc(100vh - 170px);object-fit:contain;background:#fff;border-radius:6px;cursor:zoom-in}
+.viewer img{width:100%;height:auto;max-height:calc(100vh - 194px);object-fit:contain;background:#fff;border-radius:6px;cursor:zoom-in}
 .viewer .vnote{font:12px/1.4 var(--sans);color:var(--muted);margin-top:6px}
-@media (prefers-color-scheme: dark){ .viewer img{filter:invert(.88) hue-rotate(180deg)} }
+@media screen{ html.dark .viewer img{filter:invert(.88) hue-rotate(180deg)} }
 .dl{display:grid;grid-template-columns:1fr auto;gap:6px 14px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
 .dl:first-of-type{border-top:0} .dl .what b{font-family:var(--serif);font-size:18px} .dl .what div{font-size:13px;color:var(--muted)}
 .dl .get{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 /* hero + gallery */
-.hero{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:22px;align-items:center;background:linear-gradient(135deg,var(--surface),var(--soft));border:1px solid var(--line);border-radius:18px;padding:22px 26px;margin-bottom:18px;overflow:hidden}
-.hero h1{font-family:var(--serif);font-size:38px;margin:0 0 4px;line-height:1.1}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:22px;align-items:center;background:linear-gradient(135deg,var(--surface),var(--soft));border:1px solid var(--line);border-radius:18px;padding:22px 26px;margin-bottom:18px;overflow:hidden}
+.hero h1{font-family:var(--serif);font-size:40px;margin:0 0 4px;line-height:1.1}
 .hero .zhbig{font-family:var(--zh);font-size:22px;color:var(--accent);letter-spacing:.2em;margin-bottom:10px}
 .hero p{color:var(--muted);line-height:1.55;margin:6px 0;max-width:640px}
-.hero figure{margin:0}
-.hero figure img{width:100%;border-radius:6px;box-shadow:0 10px 30px rgba(0,0,0,.18);display:block}
-.hero figcaption{font-size:11px;color:var(--muted);margin-top:8px;line-height:1.35}
-.hero figcaption a{color:var(--accent)}
+/* the page of 1861 is shown whole: it fills the right of the panel in height, never cut */
+.hero figure{align-self:stretch;margin:-22px -26px -22px 0;padding:18px 20px 12px;background:#2E2A22;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.hero figure img{height:330px;width:auto;max-width:100%;border-radius:4px;display:block}
+.hero figcaption{font-size:12px;color:#EFE8D8;margin-top:10px;line-height:1.4;text-align:center}
+.hero figcaption a{color:#F6C887}
+#ways{grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
+/* the ways in to each part, with its Chinese name on a title slip */
+.way{display:block;padding-top:0;color:inherit;text-decoration:none;overflow:hidden;transition:transform .15s}
+.way:hover{transform:translateY(-2px)}
+.way .slip{display:flex;align-items:center;height:54px;margin:0 -18px 14px;padding:0 18px;background:#1B5E3B;color:#F1EAD6;font:600 22px/1 var(--zh);letter-spacing:.3em}
+.way h3{margin:2px 0 6px;font-family:var(--serif);font-size:21px}
+.way p{margin:6px 0;color:var(--muted);font-size:14px;line-height:1.45}
 .ghead{position:relative;border-radius:18px;overflow:hidden;margin-bottom:16px;min-height:220px;display:flex;align-items:flex-end;background:#1F5C4F}
 .ghead img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.55}
 .ghead .gt{position:relative;padding:22px 26px;color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.5)}
@@ -126,7 +181,7 @@ article.text mark{background:#F3DE9B;color:inherit;border-radius:3px}
 .ghead p{margin:6px 0 0;max-width:720px;line-height:1.5;opacity:.95}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
 .chips button{border:1px solid var(--line);background:var(--surface);color:var(--fg);padding:7px 14px;border-radius:999px;font:500 14px var(--sans);cursor:pointer}
-.chips button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(--accent)}
+.chips button[aria-pressed=true]{background:var(--accent);color:var(--onaccent);border-color:var(--accent)}
 .masonry{columns:4 260px;column-gap:14px}
 .tile{break-inside:avoid;margin:0 0 14px;border-radius:14px;overflow:hidden;background:var(--surface);border:1px solid var(--line);cursor:zoom-in;transition:transform .2s,box-shadow .2s;position:relative}
 .tile:hover{transform:translateY(-3px);box-shadow:0 10px 24px rgba(0,0,0,.12)}
@@ -148,7 +203,8 @@ article.text mark{background:#F3DE9B;color:inherit;border-radius:3px}
 .glb .nav{position:absolute;top:50%;transform:translateY(-50%);background:rgba(255,255,255,.12);border:0;color:#fff;font-size:28px;width:46px;height:64px;border-radius:10px;cursor:pointer}
 .glb .prev{left:10px}.glb .next{right:10px}
 .glb .close{position:absolute;top:12px;right:14px;background:rgba(255,255,255,.12);border:0;color:#fff;font-size:20px;width:40px;height:40px;border-radius:50%;cursor:pointer}
-@media (max-width:820px){.hero{grid-template-columns:1fr}.hero figure{max-width:220px;margin:auto}.glb .stage{padding:10px 8px 0}.glb .nav{display:none}}
+@media (max-width:820px){.hero{grid-template-columns:minmax(0,1fr) 290px}.hero h1{font-size:32px}.glb .stage{padding:10px 8px 0}.glb .nav{display:none}}
+@media (max-width:640px){ .hero{grid-template-columns:1fr} .hero figure{order:-1;margin:-22px -26px 0} .hero figure img{height:300px} }
 .lightbox{position:fixed;inset:0;background:rgba(0,0,0,.85);display:none;place-items:center;z-index:50;cursor:zoom-out}
 .lightbox.on{display:grid} .lightbox img{max-width:96vw;max-height:94vh;background:#fff}
 /* search */
@@ -157,18 +213,17 @@ article.text mark{background:#F3DE9B;color:inherit;border-radius:3px}
 .hit{border-top:1px solid var(--line);padding:10px 2px;cursor:pointer}
 .hit b{color:var(--accent)} .hit .src{font-size:12px;color:var(--muted)}
 /* ask */
-.chat{display:flex;flex-direction:column;gap:10px;min-height:280px;max-height:62vh;overflow:auto;padding:4px}
+.chat{display:flex;flex-direction:column;gap:10px;min-height:260px;max-height:60vh;overflow:auto;padding:4px}
+.chat:has(>.msg:only-child){min-height:0}
 .msg{max-width:84%;padding:10px 14px;border-radius:14px;line-height:1.5;white-space:pre-wrap;font-size:15px}
-.msg.me{align-self:flex-end;background:var(--accent);color:#fff;border-bottom-right-radius:4px}
+.msg.me{align-self:flex-end;background:var(--accent);color:var(--onaccent);border-bottom-right-radius:4px}
 .msg.bot{align-self:flex-start;background:var(--soft);border-bottom-left-radius:4px}
 .msg.wait{opacity:.7;font-style:italic}
 .askrow{display:flex;gap:8px;margin-top:12px}
 .askrow input{flex:1;padding:11px 14px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--fg);font:16px var(--sans)}
 .keyrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px;font-size:14px;color:var(--muted)}
 .keyrow input{padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--fg);min-width:220px}
-footer.ccn{max-width:1180px;margin:0 auto;padding:16px;color:var(--muted);font-size:12.5px;text-align:center}
-#installBtn{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:600}
-#installBtn[hidden]{display:none}
+footer.ccn{max-width:1100px;margin:0 auto;padding:16px;color:var(--muted);font-size:12.5px;text-align:center;line-height:1.6}
 #installMsg{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);max-width:min(560px,92vw);background:var(--fg);color:var(--bg);font-family:var(--sans);font-size:.85em;line-height:1.45;padding:12px 16px;border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.25);z-index:60;cursor:pointer}
 #installMsg[hidden]{display:none}
 @media (max-width:820px){
@@ -176,8 +231,13 @@ footer.ccn{max-width:1180px;margin:0 auto;padding:16px;color:var(--muted);font-s
   .toc{position:static;max-height:220px}
   article.text{padding:16px 16px;--fs:17px}
   .par{grid-template-columns:1fr} .par .zhpane{border-left:0;padding-left:0;border-top:1px solid var(--line);padding-top:10px}
-  nav.tabs{margin-left:0}
 }
+@media (max-width:1240px){ .toc,.viewer{top:134px} .sec,article.text h2,article.text h3{scroll-margin-top:134px} }
+@media (max-width:480px){ .searchbar input,.askrow input{min-width:0} }
+/* fast mode: no web fonts (not even loaded), no shadows, gradients or motion */
+.fast *{transition:none!important;animation:none!important;box-shadow:none!important}
+.fast .hero{background:var(--surface)}
+.fast .way:hover,.fast .book:hover,.fast .tile:hover{transform:none}
 @media print{ header.top,nav,.toc,.toolbar,footer.ccn{display:none} article.text{border:0} }
 .editorial{max-width:820px;font-family:var(--serif);font-size:1.02em;line-height:1.55;border-left:3px solid var(--accent2);padding:2px 0 2px 18px;margin:6px 0 4px}
 .editorial p{margin:.5em 0}
@@ -187,7 +247,7 @@ footer.ccn{max-width:1180px;margin:0 auto;padding:16px;color:var(--muted);font-s
 .news h2 .zh{font-family:var(--zh);color:var(--accent2);font-weight:600;margin-left:.35em}
 .news .seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
 .news .seg button{border:0;border-radius:0;background:transparent;color:var(--fg);padding:6px 12px;cursor:pointer;font:inherit;font-size:.82em}
-.news .seg button[aria-pressed=true]{background:var(--accent);color:#fff}
+.news .seg button[aria-pressed=true]{background:var(--accent);color:var(--onaccent)}
 .news ul{list-style:none;margin:12px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:4px 22px}
 .news li{padding:9px 0;border-top:1px solid var(--line)}
 .news li a{color:var(--fg);text-decoration:none;font-family:var(--serif);font-size:1.02em;line-height:1.3}
@@ -200,24 +260,33 @@ footer.ccn{max-width:1180px;margin:0 auto;padding:16px;color:var(--muted);font-s
 </head>
 <body>
 <header class="top">
-  <div class="brand"><div class="seal" aria-hidden="true">漢經</div><div>Han Kitab · 漢克塔布<small>Chinese Islamic classics · Computational Classnotes</small></div></div>
-  <nav class="tabs" role="tablist">
-    <button role="tab" data-v="library" aria-selected="true">Library</button>
-    <button role="tab" data-v="read" aria-selected="false">Read</button>
-    <button role="tab" data-v="history" aria-selected="false">History</button>
-    <button role="tab" data-v="gallery" aria-selected="false">Gallery</button>
-    <button role="tab" data-v="news" aria-selected="false">News</button>
-    <button role="tab" data-v="search" aria-selected="false">Search</button>
-    <button role="tab" data-v="ask" aria-selected="false">Ask</button>
-    <button role="tab" data-v="downloads" aria-selected="false">Downloads</button>
-    <button role="tab" data-v="about" aria-selected="false">About</button>
-    <button id="installBtn" class="btn" type="button" title="Install Han Kitab as an app">Install app</button>
+  <div class="brand">
+    <svg viewBox="0 0 120 120" role="img" aria-label="Computational Classnotes"><rect width="120" height="120" rx="26" fill="#fa8f2b"/><text x="60" y="78" text-anchor="middle" font-family="Bricolage Grotesque, Inter, sans-serif" font-weight="700" font-size="50" letter-spacing="-2.5" fill="#17202b">CCN</text></svg>
+    <span>Han Kitab <em>漢克塔布</em><span class="more"> · Chinese Islamic classics</span></span>
+  </div>
+  <nav class="tabs" role="tablist" aria-label="The app">
+    <button role="tab" data-v="home" aria-selected="true">Home<i lang="zh-Hant">首頁</i></button>
+    <button role="tab" data-v="library" aria-selected="false">Library<i lang="zh-Hant">藏書</i></button>
+    <button role="tab" data-v="read" aria-selected="false">Read<i lang="zh-Hant">閱讀</i></button>
+    <button role="tab" data-v="history" aria-selected="false">History<i lang="zh-Hant">歷史</i></button>
+    <button role="tab" data-v="gallery" aria-selected="false">Gallery<i lang="zh-Hant">圖集</i></button>
+    <button role="tab" data-v="news" aria-selected="false">News<i lang="zh-Hant">新聞</i></button>
+    <button role="tab" data-v="search" aria-selected="false">Search<i lang="zh-Hant">檢索</i></button>
+    <button role="tab" data-v="ask" aria-selected="false">Ask<i lang="zh-Hant">問答</i></button>
+    <button role="tab" data-v="downloads" aria-selected="false">Downloads<i lang="zh-Hant">下載</i></button>
+    <button role="tab" data-v="about" aria-selected="false">About<i lang="zh-Hant">關於</i></button>
   </nav>
+  <div class="hbtns">
+    <button class="ink" id="themeBtn" type="button" title="Dark or light mode" aria-label="Dark or light mode">🌙</button>
+    <button class="ink" id="fastBtn" type="button" title="Fast mode: lighter page for phones">Fast<i id="fastState">off</i></button>
+    <button id="ccn-update" type="button" title="Fetch the newest release of the app">Update<i lang="zh-Hant">更新</i></button>
+    <button id="installBtn" type="button" title="Install Han Kitab as an app">Install<i lang="zh-Hant">安裝</i></button>
+  </div>
 </header>
 
 <main>
-  <!-- LIBRARY -->
-  <section class="view on" id="v-library">
+  <!-- HOME -->
+  <section class="view on" id="v-home">
     <div class="hero">
       <div>
         <div class="zhbig">漢克塔布</div>
@@ -229,6 +298,20 @@ footer.ccn{max-width:1180px;margin:0 auto;padding:16px;color:var(--muted);font-s
         <figcaption>天方字母爾立甫立圖, the letter alif as the human form. Lan Zixi 藍煦, <i>Tianfang zhengxue</i> 天方正學 (1861). The University of Manchester Library, Chinese Crawford 326, CC BY-NC-SA 4.0.
         <br><a href="img/cover_TianfangZhengxue_1861.jpg" target="_blank" rel="noopener">Full size</a> · <a href="img/cover_TianfangZhengxue_1861_original.jpg" target="_blank" rel="noopener">original photograph with colour chart</a></figcaption></figure>
     </div>
+    <div class="grid" id="ways">
+      <a class="card way" href="#library" data-go="library"><div class="slip" lang="zh-Hant">藏書</div><h3>Library</h3><p>The books, the research report and the Chinese sources.</p></a>
+      <a class="card way" href="#read" data-go="read"><div class="slip" lang="zh-Hant">閱讀</div><h3>Read</h3><p>Every text in full, in English, in Chinese or side by side.</p></a>
+      <a class="card way" href="#history" data-go="history"><div class="slip" lang="zh-Hant">歷史</div><h3>History</h3><p>From the first Muslims in Tang China to today.</p></a>
+      <a class="card way" href="#gallery" data-go="gallery"><div class="slip" lang="zh-Hant">圖集</div><h3>Gallery</h3><p>China’s mosques and Muslim quarters in photographs.</p></a>
+      <a class="card way" href="#news" data-go="news"><div class="slip" lang="zh-Hant">新聞</div><h3>News</h3><p>The week’s headlines about Chinese Muslims.</p></a>
+      <a class="card way" href="#search" data-go="search"><div class="slip" lang="zh-Hant">檢索</div><h3>Search</h3><p>Every text at once, in English or Chinese.</p></a>
+      <a class="card way" href="#ask" data-go="ask"><div class="slip" lang="zh-Hant">問答</div><h3>Ask</h3><p>Put a question to the Guide.</p></a>
+      <a class="card way" href="#downloads" data-go="downloads"><div class="slip" lang="zh-Hant">下載</div><h3>Downloads</h3><p>Every file, free to download.</p></a>
+    </div>
+  </section>
+
+  <!-- LIBRARY -->
+  <section class="view" id="v-library">
     <h1 class="page">Library</h1>
     <div class="grid" id="books"></div>
   </section>
@@ -309,7 +392,7 @@ footer.ccn{max-width:1180px;margin:0 auto;padding:16px;color:var(--muted);font-s
   <!-- ASK -->
   <section class="view" id="v-ask">
     <h1 class="page">Ask the texts</h1>
-    <p class="lede">Ask a question about the Han Kitab. An AI service answers from the passages in these texts most relevant to your question and, where they fall short, from general knowledge, which it marks as such. It can be mistaken, so check it against the passages, and check what is marked elsewhere. Your question is sent to that service: leave out personal details. When you are offline, you get the matching passages themselves.</p>
+    <p class="lede">Ask a question about the Han Kitab. An AI service answers from the passages in these texts most relevant to your question and, where they fall short, from general knowledge, which it marks as such. It can be mistaken: check it against the passages, and check anything marked as general knowledge in another source. Your question is sent to that service: leave out personal details. When you are offline, you get the matching passages themselves.</p>
     <div class="card">
       <div class="keyrow"><span id="ccnState"></span></div>
       <div class="chat" id="log"></div>
@@ -341,7 +424,7 @@ footer.ccn{max-width:1180px;margin:0 auto;padding:16px;color:var(--muted);font-s
   </section>
 </main>
 <div id="installMsg" role="status" hidden></div>
-<footer class="ccn">© Computational Classnotes · CC BY-NC-SA 4.0 · <a href="https://justice.compclassnotes.com/" style="color:inherit">Justice Node</a> · <a href="https://discuss.compclassnotes.com/" style="color:inherit">CCN Node</a></footer>
+<footer class="ccn">© Computational Classnotes · CC BY-NC-SA 4.0 · <a href="https://justice.compclassnotes.com/" style="color:inherit">Justice Node</a> · <a href="https://discuss.compclassnotes.com/" style="color:inherit">CCN Node</a> · <span id="buildLine"></span></footer>
 <div class="lightbox" id="lb"><img alt=""></div>
 <div class="glb" id="glb" role="dialog" aria-modal="true"><div class="stage"><img alt=""></div><div class="info"></div>
   <button class="nav prev" aria-label="Previous">‹</button><button class="nav next" aria-label="Next">›</button><button class="close" aria-label="Close">✕</button></div>
@@ -11181,6 +11264,8 @@ breakthrough in the Sinicization of Islam in China.</p>
 
 <script>
 (() => {
+  /* the date and the build shown at the foot: set by hand at each release */
+  const APP_UPDATED = '27 December 2026, 04:20 UTC', APP_BUILD = '2026.12.27-0420';
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
   /* ---------- catalogue ---------- */
@@ -11221,6 +11306,7 @@ breakthrough in the Sinicization of Islam in China.</p>
   /* ---------- tabs ---------- */
   function show(v) {
     $$('nav.tabs [role=tab]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.v === v)));
+    $(`nav.tabs [data-v="${v}"]`)?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     $$('section.view').forEach((s) => s.classList.toggle('on', s.id === 'v-' + v));
     if (v === 'read' && !current) openDoc('mason', true);
     if (v === 'history') renderHistory();
@@ -11228,6 +11314,7 @@ breakthrough in the Sinicization of Islam in China.</p>
     try { history.replaceState(null, '', '#' + v + (v === 'read' && current ? '/' + current : '')); } catch (e) {}
   }
   $$('nav.tabs [role=tab]').forEach((b) => b.onclick = () => show(b.dataset.v));
+  $$('#ways [data-go]').forEach((a) => a.onclick = (e) => { e.preventDefault(); show(a.dataset.go); scrollTo(0, 0); });
 
   /* ---------- reader ---------- */
   const docEl = $('#doc'), tocEl = $('#toc');
@@ -11625,7 +11712,7 @@ breakthrough in the Sinicization of Islam in China.</p>
   ibtn.addEventListener('click', async () => {
     if (deferred) {
       deferred.prompt();
-      try { const c = await deferred.userChoice; if (c && c.outcome === 'dismissed') say('Install cancelled. Tap Install app to try again.'); } catch (e) {}
+      try { const c = await deferred.userChoice; if (c && c.outcome === 'dismissed') say('Install cancelled. Tap Install to try again.'); } catch (e) {}
       deferred = null; return;
     }
     if (installed()) { say('Han Kitab is already installed.'); return; }
@@ -11637,7 +11724,41 @@ breakthrough in the Sinicization of Islam in China.</p>
     if (!('serviceWorker' in navigator)) { say('This browser cannot install web apps. Try Chrome or Edge.'); return; }
     say('No install offer yet. Make sure this is not a private or incognito window and that Han Kitab is not already installed (check chrome://apps). Otherwise open the browser menu and choose Install Han Kitab, or Cast, save and share, then Install page as app. On Android: menu, then Install app or Add to Home screen.');
   });
-  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+  /* ---------- fast mode ---------- */
+  const fastLabel = () => { $('#fastState').textContent = document.documentElement.classList.contains('fast') ? 'on' : 'off'; };
+  $('#fastBtn').onclick = () => {
+    const on = !document.documentElement.classList.contains('fast');
+    try { localStorage.setItem('hk-fast', on ? '1' : '0'); } catch (e) {}
+    if (!on) { location.reload(); return; }
+    document.documentElement.classList.add('fast'); fastLabel(); say('Fast mode on: no web fonts, no effects. Tap Fast again to turn it off.');
+  };
+  fastLabel();
+  $('#buildLine').textContent = 'Updated ' + APP_UPDATED + ' · build ' + APP_BUILD;
+
+  /* ---------- update: fetch the newest release, on the reader's click ---------- */
+  if (/[?&]reinstall=/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash);
+  $('#ccn-update').onclick = async () => {
+    if (location.protocol === 'file:') { say('Updating needs the app’s web address.'); return; }
+    if (asking) { say('Wait for the answer to finish, then update.'); return; }
+    say('Updating…');
+    try { const r = await fetch(location.pathname + '?u=' + Date.now(), { cache: 'no-store' }); if (!r.ok) throw 0; }
+    catch (e) { say('No connection: the app was not changed. Try again online.'); return; }
+    const own = [...new Set(performance.getEntriesByType('resource').map((e) => e.name)
+      .filter((u) => u.startsWith(location.origin + location.pathname.replace(/[^/]*$/, ''))))];
+    try { for (const k of await caches.keys()) if (k.startsWith('hankitab-')) await caches.delete(k); } catch (e) {}
+    try { const reg = await navigator.serviceWorker?.getRegistration(); if (reg) await reg.unregister(); } catch (e) {}
+    await Promise.all(own.map((u) => fetch(u, { cache: 'reload' }).catch(() => {})));
+    location.replace(location.pathname + '?reinstall=' + Date.now() + location.hash);
+  };
+  if ('serviceWorker' in navigator && location.protocol === 'https:') {
+    let told = false;
+    navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((reg) => {
+      const look = () => reg.update().catch(() => {});
+      reg.addEventListener('updatefound', () => { if (navigator.serviceWorker.controller && !told) { told = true; say('A new release is ready: tap Update to get it.'); } });
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) look(); });
+      setInterval(look, 30 * 60 * 1000);
+    }).catch(() => {});
+  }
 
   /* ---------- start ---------- */
   const h = (location.hash || '').slice(1).split('/');
