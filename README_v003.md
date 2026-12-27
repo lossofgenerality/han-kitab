@@ -61,7 +61,8 @@ The Guide's instructions are the app's `PERSONA`; they may be improved without a
 ## HanKitabKernel (weekly news only)
 
 Deployed at `https://www.wolframcloud.com/obj/ccn2/HanKitabKernel` (set in the config block at the top of the
-app). The weekly news still comes from it. Code and test cells: `wolfram/HanKitabKernel_v002.nb` / `.wl`.
+app). The weekly news still comes from it. Code: `wolfram/HanKitabKernel_v004.wl`, the first version with the news.
+Earlier code and test cells: `wolfram/HanKitabKernel_v002.nb` / `.wl`.
 
 The old kernel's chat path is no longer called by the app. Its chat key, read from the private cloud object
 `HanKitab/apikey`, is not touched by this release; the operator handles its retirement.

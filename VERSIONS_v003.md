@@ -30,8 +30,9 @@
 | `tools/make_notebooks_v001.py` | v001 | notebooks build |
 | `tools/make_notebooks_v002.py` | v002 | notebooks build (T033–T040, DO009–DO010); unchanged in v003 |
 | `wolfram/HanKitabKernel_v001.wl/.nb` | v001 | kernel deploy + tests |
-| `wolfram/HanKitabKernel_v002.wl/.nb` | v002 | kernel: open chat, owner-only code; weekly news still uses it |
+| `wolfram/HanKitabKernel_v002.wl/.nb` | v002 | kernel: open chat, owner-only code |
 | `wolfram/HanKitabKernel_v003.nb` | v003 | kernel notebook with fixed, self-contained tests |
+| `wolfram/HanKitabKernel_v004.wl` | v004 | kernel with the weekly news, which the app still uses |
 | `wolfram/HanKitab{OperationsLog,DevelopmentLog,Scripts}_v002.nb` | v002 | logs and scripts |
 | `wolfram/HanKitabOperationsLog_v001.nb` | v001 | (T) T001–T032, (DO) DO001–DO008 |
 | `wolfram/HanKitabDevelopmentLog_v001.nb` | v001 | development log |
