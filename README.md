@@ -3,7 +3,7 @@
 Chinese Islamic classics, their translations and research, as an installable single-page web app.
 Computational Classnotes · © Computational Classnotes · CC BY-NC-SA 4.0
 
-**Open the app:** https://lossofgenerality.github.io/han-kitab/ · **Latest release:** v003 — see [README_v003.md](README_v003.md) and [VERSIONS_v003.md](VERSIONS_v003.md)
+**Open the app:** https://lossofgenerality.github.io/han-kitab/ · **Latest release:** v004 — see [README_v004.md](README_v004.md) and [VERSIONS_v004.md](VERSIONS_v004.md)
 
 | | Latest file |
 |---|---|

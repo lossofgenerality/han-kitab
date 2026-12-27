@@ -16,7 +16,8 @@ def size(path):
 mason = frag("texts/ArabianProphet_Mason1921_v001.md", ["-f", "markdown-tex_math_dollars"])
 mason = mason.replace('src="plates/', 'src="texts/plates/')
 report = frag("docs/HanKitab_Research_v001.md", ["-f", "markdown"])
-for s in (mason, report):
+sources = frag("docs/ChineseSources_v001.md", ["-f", "markdown"])
+for s in (mason, report, sources):
     assert "</template>" not in s
 
 # Chinese facsimile: juan start pages (scan page numbers), found by reading the first column of each page
@@ -46,6 +47,9 @@ DL = [
      "desc": "Publications, Chinese–English passages, glossary and a history of Sinification.",
      "files": [{"label": "PDF", "href": "docs/HanKitab_Research_v001.pdf", "primary": True},
                {"label": "Markdown", "href": "docs/HanKitab_Research_v001.md"}]},
+    {"title": "Chinese sources, 2015–2026 · selected passages",
+     "desc": "Thirteen bilingual passages from Chinese government, party/state, official-association and academic sources; each passage begins with its speaker or body and date. Classes are marked.",
+     "files": [{"label": "Markdown", "href": "docs/ChineseSources_v001.md", "primary": True}]},
     {"title": "Original scan · The Arabian Prophet (1921)",
      "desc": "Cornell University Library copy, digitized by the Internet Archive (cu31924024748232). Unchanged.",
      "files": [{"label": "Original PDF", "href": "originals/ArabianProphet_Mason1921_original_scan_cu31924024748232.pdf"}]},
@@ -59,6 +63,7 @@ for g in DL:
 
 tpl = open("tools/app_template.html").read()
 html = (tpl.replace("__MASON__", mason).replace("__REPORT__", report)
+        .replace("__SOURCES__", sources)
         .replace("__ZHDATA__", json.dumps({}, ensure_ascii=False))
         .replace("__FACSDATA__", json.dumps(FACS, ensure_ascii=False))
         .replace("__DLDATA__", json.dumps(DL, ensure_ascii=False))
