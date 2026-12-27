@@ -441,7 +441,7 @@ footer.ccn{max-width:1100px;margin:0 auto;padding:16px;color:var(--muted);font-s
 <script>
 (() => {
   /* the date and the build shown at the foot: set by hand at each release */
-  const APP_UPDATED = '27 December 2026, 04:21 UTC', APP_BUILD = '2026.12.27-0421';
+  const APP_UPDATED = '27 December 2026, 19:04 UTC', APP_BUILD = '2026.12.27-1904';
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
   /* ---------- catalogue ---------- */
@@ -724,11 +724,12 @@ footer.ccn{max-width:1100px;margin:0 auto;padding:16px;color:var(--muted);font-s
       const h = document.createElement('div'); h.appendChild(document.getElementById(d.tpl).content.cloneNode(true));
       sectionsOf(h).forEach((s) => {
         const tmp = document.createElement('div'); s.nodes.forEach((n) => tmp.appendChild(n.cloneNode(true)));
-        tmp.querySelectorAll('p,li,td,.notes,figcaption').forEach((el) => {
+        tmp.querySelectorAll('p,li,.notes,figcaption').forEach((el) => {
+          if (el.closest('tr') || el.parentElement.closest('.notes')) return;   // the row, below, and the note are taken whole
           const t = el.textContent.replace(/\s+/g, ' ').trim(); if (t.length > 25) INDEX.push({ doc: d.id, sec: s.id, title: s.title, t });
         });
         /* A table row keeps its short cells together: a name, its dates and its work
-           must be found together, not only a long description cell. */
+           must be found together, and only once. */
         tmp.querySelectorAll('tr').forEach((tr) => {
           const t = [...tr.children].map((c) => c.textContent.replace(/\s+/g, ' ').trim()).filter(Boolean).join(' | ');
           if (t.length > 25) INDEX.push({ doc: d.id, sec: s.id, title: s.title, t });
@@ -782,55 +783,65 @@ footer.ccn{max-width:1100px;margin:0 auto;padding:16px;color:var(--muted);font-s
     { id: 'sidian-yaohui', forms: ['四典要會', '四典要会', 'Sidian yaohui', 'Four essentials of the faith'] },
     { id: 'tianfang-zhengxue', forms: ['天方正學', '天方正学', 'Tianfang zhengxue'] },
     { id: 'han-kitab', forms: ['漢克塔布', '汉克塔布', 'Han Kitab', 'Hàn kètǎbù'] },
-    { id: 'yiru-quanjing', forms: ['以儒詮經', '以儒诠经', 'Yi Ru quan jing', 'yǐ Rú quán jīng', 'interpreting the scriptures through Confucianism', '以儒诠伊', '以伊诠儒', '用儒释教'] },
+    { id: 'yiru-quanjing', forms: ['以儒詮經', '以儒诠经', 'Yi Ru quan jing', 'yǐ Rú quán jīng', 'interpreting the scriptures through Confucianism', '以儒诠伊', '用儒释教'] },
     { id: 'yiru-huitong', forms: ['伊儒會通', '伊儒会通', 'Yiru Huitong', 'the convergence of Islam and Confucianism'] },
     { id: 'huiru', forms: ['回儒', 'Huiru', 'Muslim Confucians'] }
   ];
   function nameNorm(s) {
     return s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[’']/g, "'").replace(/\s+/g, ' ').trim();
   }
-  function nameFormIn(q, form) {
-    const qn = nameNorm(q), fn = nameNorm(form);
-    if (/[\u3400-\u9fff]/.test(fn)) return qn.includes(fn);
-    const body = fn.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/[\s-]+/g, '[\\s-]*');
-    return new RegExp('(^|[^a-z0-9])' + body + '($|[^a-z0-9])', 'i').test(qn);
-  }
-  function nameGroupsIn(q) {
-    return NAME_GROUPS.filter((g) => g.forms.some((f) => nameFormIn(q, f)));
-  }
+  /* Each spelling becomes one pattern, tried against text that nameNorm has made plain. */
+  for (const g of NAME_GROUPS) g.tests = g.forms.map((form) => {
+    const f = nameNorm(form).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    return /[\u3400-\u9fff]/.test(f) ? new RegExp(f) : new RegExp('(?<![a-z0-9])' + f.replace(/[\s-]+/g, '[\\s-]*') + '(?![a-z0-9])');
+  });
+  const nameGroupsIn = (q) => { const n = nameNorm(q); return NAME_GROUPS.filter((g) => g.tests.some((t) => t.test(n))); };
+  /* The other words of the question count as well as the name: a question on the Black Stone
+     in The Arabian Prophet is about the stone. Each name group and each other word is one
+     term; an entry gains more for a rarer term, a name never counts for little, and among equals the entry with more forms leads. */
+  const STOP = new Set('a an and are as at be by did do does for from had has have how in is it its of on or that the this to was were what when where which who whom why with about tell me please he she they his her their you your i we can could say says said there passage passages text texts app selection'.split(' '));
+  const ZH_STOP = /是誰|是谁|是什麼|是什么|什麼是|什么是|誰寫的|谁写的|什麼|什么|怎麼|怎么|哪一|這些|这些|段落|[的了嗎吗呢寫写說说他她它是誰谁和與与在有]/g;
   function searchNames(q, max) {
     if (!INDEX) buildIndex();
     const groups = nameGroupsIn(q);
     if (!groups.length) return null;
-    const forms = [...new Set(groups.flatMap((g) => g.forms))];
-    const scored = [];
-    for (const e of INDEX) {
-      let score = 0;
-      for (const f of forms) if (nameFormIn(e.t, f)) score++;
-      if (score) scored.push([score, e]);
-    }
-    return scored.sort((a, b) => b[0] - a[0]).slice(0, max).map((x) => x[1]);
+    let rest = nameNorm(q);
+    for (const g of groups) for (const t of g.tests) rest = rest.replace(new RegExp(t, 'g'), ' ');
+    const words = new Set(rest.replace(/'s\b/g, ' ').split(/[^a-z0-9]+/).filter((w) => w.length > 2 && !STOP.has(w)));
+    for (const run of rest.replace(ZH_STOP, ' ').match(/[㐀-鿿]{2,}/g) || []) for (let i = 0; i + 2 <= run.length; i++) words.add(run.slice(i, i + 2));
+    const score = new Map(), forms = new Map();
+    const add = (found, least = 0) => { for (const e of found) score.set(e, (score.get(e) || 0) + Math.max(least, 1 / Math.sqrt(found.length))); };
+    for (const e of INDEX) e.n ??= nameNorm(e.t);
+    for (const g of groups) add(INDEX.filter((e) => {
+      const k = g.tests.filter((t) => t.test(e.n)).length; if (k) forms.set(e, (forms.get(e) || 0) + k); return k; }), 0.25);
+    for (const w of words) { const t = /[a-z0-9]/.test(w) ? new RegExp('(?<![a-z0-9])' + w) : new RegExp(w); add(INDEX.filter((e) => t.test(e.n))); }
+    const order = [...score.keys()].sort((a, b) => score.get(b) - score.get(a) || (forms.get(b) || 0) - (forms.get(a) || 0));
+    const named = order.filter((e) => forms.has(e)).slice(0, max / 2);   // at least half the places are for the name itself
+    const chosen = new Set([...named, ...order.filter((e) => !named.includes(e))].slice(0, max)), hits = order.filter((e) => chosen.has(e));
+    hits.marks = [...groups.flatMap((g) => g.forms), ...words];   // what to show in bold, in place of the question's own words
+    return hits;
   }
   const esc = (s) => s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
-  function snippet(t, q) {
-    const low = t.toLowerCase(), w = q.toLowerCase().split(/\s+/)[0]; let i = Math.max(0, low.indexOf(w) - 120);
+  function snippet(t, marks) {
+    const low = t.toLowerCase(), at = marks.map((m) => low.indexOf(m.toLowerCase())).filter((x) => x >= 0); let i = Math.max(0, Math.min(...at, low.length) - 120);
+    if (!at.length) i = 0;
     let s = (i ? '…' : '') + t.slice(i, i + 320) + (t.length > i + 320 ? '…' : '');
-    s = esc(s); q.split(/\s+/).filter(Boolean).forEach((x) => { s = s.replace(new RegExp('(' + x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'gi'), '<b>$1</b>'); });
-    return s;
+    const re = marks.slice().sort((a, b) => b.length - a.length).map((x) => esc(x).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|');
+    return esc(s).replace(new RegExp('(' + re + ')', 'gi'), '<b>$1</b>');
   }
   $('#sForm').onsubmit = (e) => {
     e.preventDefault(); const q = $('#sIn').value.trim(); if (!q) return;
-    const known = searchNames(q, 40), hits = known && known.length ? known : search(q), out = $('#sOut');
+    const known = searchNames(q, 40), hits = known && known.length ? known : search(q), marks = hits.marks || q.split(/\s+/), out = $('#sOut');
     out.innerHTML = hits.length ? `<div class="src">${hits.length} result${hits.length > 1 ? 's' : ''}</div>` : '<span class="pending">Nothing found.</span>';
     hits.forEach((h) => {
       const d = DOCS.find((x) => x.id === h.doc), el = document.createElement('div'); el.className = 'hit';
-      el.innerHTML = `<div>${snippet(h.t, q)}</div><div class="src">${d.title} · ${esc(h.title)}</div>`;
-      el.onclick = () => { openDoc(h.doc); setTimeout(() => { const s = $(`.sec[data-sec="${h.sec}"]`); if (s) s.scrollIntoView(); highlightIn(s, q); }, 50); };
+      el.innerHTML = `<div>${snippet(h.t, marks)}</div><div class="src">${d.title} · ${esc(h.title)}</div>`;
+      el.onclick = () => { openDoc(h.doc); setTimeout(() => { const s = $(`.sec[data-sec="${h.sec}"]`); if (s) s.scrollIntoView(); highlightIn(s, marks.find((m) => h.t.toLowerCase().includes(m.toLowerCase())) || q); }, 50); };
       out.appendChild(el);
     });
   };
   function highlightIn(root, q) {
-    if (!root) return; const w = q.split(/\s+/)[0]; if (!w) return;
+    if (!root) return; const w = q.trim(); if (!w) return;
     const re = new RegExp(w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n;
     while ((n = walker.nextNode())) { const m = n.data.match(re); if (m) { const r = document.createRange(); r.setStart(n, m.index); r.setEnd(n, m.index + m[0].length); const mk = document.createElement('mark'); r.surroundContents(mk); mk.scrollIntoView({ block: 'center' }); return; } }
@@ -906,13 +917,8 @@ footer.ccn{max-width:1100px;margin:0 auto;padding:16px;color:var(--muted);font-s
   $('#askForm').onsubmit = async (e) => {
     e.preventDefault(); const q = $('#askIn').value.trim(); if (!q || asking) return; $('#askIn').value = '';
     addMsg('me', q);
-    const STOP = new Set('a an and are as at be by did do does for from had has have how in is it its of on or that the this to was were what when where which who whom why with about tell me please he she they his her their you your i we can could say says said there'.split(' '));
     const kw = q.replace(/[?？!.,，。:;'"“”‘’()]/g, ' ').split(/\s+/).filter((w) => w && !STOP.has(w.toLowerCase()) && (w.length > 1 || /[\u3400-\u9fff]/.test(w))).slice(0, 6);
-    /* The name list orders by a name, not by date. Questions that ask for the latest or
-       the most recent keep the existing word search, so the dated official passage is not
-       pushed out by the definition of a name. */
-    const dateQuestion = /\b(?:latest|last|most recent|newest)\b|最新|最近|最後|最后/i.test(q);
-    const known = dateQuestion ? null : searchNames(q, 6);
+    const known = searchNames(q, 6);
     const hits = known && known.length ? known : (/[㐀-鿿]{2}/.test(q) ? searchPairs(q, 6) : search(kw.join(' ') || q, 6, kw.length > 1));
     const passages = () => hits.length ? 'Passages from the texts:\n\n' + hits.slice(0, 4).map((h) => `• ${h.t.slice(0, 420)}${h.t.length > 420 ? '…' : ''}\n   (${DOCS.find((d) => d.id === h.doc).title} · ${h.title})`).join('\n\n') : 'I found no passage for that. Try other words.';
     if (navigator.onLine === false || !ASK_URL) { addMsg('bot', passages()); return; }
