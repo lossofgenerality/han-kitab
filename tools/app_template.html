@@ -77,7 +77,7 @@ p.lede{color:var(--muted);margin:0 0 16px;max-width:760px;line-height:1.5}
 .toolbar .seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
 .toolbar .seg button{border:0;border-radius:0}
 .toolbar .seg button[aria-pressed=true]{background:var(--accent);color:#fff}
-article.text{font-family:var(--serif);font-size:var(--fs);line-height:1.62;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px 30px}
+article.text{overflow-wrap:anywhere;font-family:var(--serif);font-size:var(--fs);line-height:1.62;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px 30px}
 article.text h1,article.text h2,article.text h3{font-family:var(--serif);line-height:1.25}
 article.text h2{font-size:1.45em;border-top:1px solid var(--line);padding-top:22px;margin-top:34px;scroll-margin-top:80px}
 article.text h2:first-child{border-top:0;margin-top:0;padding-top:0}
@@ -172,7 +172,7 @@ footer.ccn{max-width:1180px;margin:0 auto;padding:16px;color:var(--muted);font-s
 #installMsg{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);max-width:min(560px,92vw);background:var(--fg);color:var(--bg);font-family:var(--sans);font-size:.85em;line-height:1.45;padding:12px 16px;border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.25);z-index:60;cursor:pointer}
 #installMsg[hidden]{display:none}
 @media (max-width:820px){
-  .reader{grid-template-columns:1fr}
+  .reader{grid-template-columns:minmax(0,1fr)}
   .toc{position:static;max-height:220px}
   article.text{padding:16px 16px;--fs:17px}
   .par{grid-template-columns:1fr} .par .zhpane{border-left:0;padding-left:0;border-top:1px solid var(--line);padding-top:10px}
