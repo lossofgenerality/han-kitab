@@ -309,7 +309,7 @@ footer.ccn{max-width:1180px;margin:0 auto;padding:16px;color:var(--muted);font-s
   <!-- ASK -->
   <section class="view" id="v-ask">
     <h1 class="page">Ask the texts</h1>
-    <p class="lede">Ask a question about the Han Kitab. An AI service writes the answer from the passages in these texts most relevant to your question. It can be mistaken, so check it against the passages. Your question is sent to that service: leave out personal details. When you are offline, you get the matching passages themselves.</p>
+    <p class="lede">Ask a question about the Han Kitab. An AI service answers from the passages in these texts most relevant to your question and, where they fall short, from general knowledge, which it marks as such. It can be mistaken, so check it against the passages, and check what is marked elsewhere. Your question is sent to that service: leave out personal details. When you are offline, you get the matching passages themselves.</p>
     <div class="card">
       <div class="keyrow"><span id="ccnState"></span></div>
       <div class="chat" id="log"></div>
@@ -659,6 +659,16 @@ footer.ccn{max-width:1180px;margin:0 auto;padding:16px;color:var(--muted);font-s
     }
     return scored.sort((a, b) => b[0] - a[0]).slice(0, max).map((x) => x[1]);
   }
+  /* A question in Chinese has no spaces between its words: match pairs of characters, and count the rarer pairs for more. */
+  function searchPairs(q, max) {
+    if (!INDEX) buildIndex();
+    const pairs = new Set();
+    for (const run of q.match(/[㐀-鿿]+/g) || []) for (let i = 0; i + 2 <= run.length; i++) pairs.add(run.slice(i, i + 2));
+    const found = [...pairs].map((p) => INDEX.filter((e) => e.t.includes(p))).filter((l) => l.length);
+    const score = new Map();
+    for (const l of found) for (const e of l) score.set(e, (score.get(e) || 0) + 1 / Math.sqrt(l.length));
+    return [...score].sort((a, b) => b[1] - a[1]).slice(0, max).map((x) => x[0]);
+  }
   const esc = (s) => s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
   function snippet(t, q) {
     const low = t.toLowerCase(), w = q.toLowerCase().split(/\s+/)[0]; let i = Math.max(0, low.indexOf(w) - 120);
@@ -688,7 +698,7 @@ footer.ccn{max-width:1180px;margin:0 auto;padding:16px;color:var(--muted);font-s
   const CFG = window.HANKITAB_CONFIG || {};
   const KERNEL_URL = String(CFG.WOLFRAM_URL || '');
   const ASK_URL = String(CFG.ASK_URL || '');
-  const PERSONA = 'You are the Han Kitab Guide in the Computational Classnotes Han Kitab reader. You answer questions about the Han Kitab (Chinese Islamic texts by Wang Daiyu, Ma Zhu, Liu Zhi, Ma Dexin and others), Islam in China and the texts in this app. Use the passages you are given first, say which text and section they come from, and say plainly when the passages do not answer the question. Be accurate, fair and concise. Attribute each source to the speaker or body named in the passage; do not call it a government statement unless that speaker is a government body. Do not add facts or asides that are not in the passages. If someone asks whether they are talking to a person, answer honestly that they are not. Do not name the company or the model behind you; if asked, say that this app does not state it. Give no personal details about the people who make this app; send such requests to Lucia Valente, director, lucia@compclassnotes.com. Answer in the language of the question.';
+  const PERSONA = 'You are the Han Kitab Guide in the Computational Classnotes Han Kitab reader. You answer questions about the Han Kitab (Chinese Islamic texts by Wang Daiyu, Ma Zhu, Liu Zhi, Ma Dexin and others), Islam in China and the texts in this app. Each question comes with passages that a word search found in the app; some may have nothing to do with the question. Pass over those in silence: do not list or describe them, and do not explain how the search works. Answer from the passages that do bear on the question first, and say which text and section they come from. Where they do not answer the question, or answer it only in part, go on to answer it from your general knowledge. Put all of that together at the end, after a line of its own that reads: **From general knowledge, not from the texts in this app; please check it.** In an answer in Chinese the line reads: **以下為一般知識，並非出自本應用的文本，請自行核對。**, in simplified characters if the question is in them. If no passage bears on the question, let that line be the very first of your answer, with nothing before it. When you have nothing sure to add from general knowledge, or the message is a greeting or a question about yourself, leave out both the line and that part. Never put general knowledge before that line, nor present it as coming from a passage. Never invent a quotation, a source, a title, a page or a date: quote only words that stand in the passages, and in the general part give no quotations and no references. If you are not sure of something, say so; if you do not know, say that. When a passage gives the words of a speaker or body, name that speaker or body and the date, and report it as what they say, not as established fact. Do not call it a government statement unless that speaker is a government body, and do not ascribe to a speaker anything that is not in the passage. On disputed matters, in either part, set out the differing views fairly. Be accurate and concise. If someone asks whether they are talking to a person, answer honestly that they are not. Do not name the company or the model behind you; if asked, say that this app does not state it. Give no personal details about the people who make this app; send such requests to Lucia Valente, director, lucia@compclassnotes.com. Answer in the language of the question.';
   function b64dec(b) { return new TextDecoder().decode(Uint8Array.from(atob(b), (c) => c.charCodeAt(0))); }
   async function kernelCall(params) {
     const r = await fetch(KERNEL_URL, { method: 'POST', body: new URLSearchParams(params) });
@@ -699,7 +709,7 @@ footer.ccn{max-width:1180px;margin:0 auto;padding:16px;color:var(--muted);font-s
   }
   const stateEl = $('#ccnState'), logEl = $('#log');
   /* Only the browser's own word is shown: asking the server would cost the reader one of the hour's questions. */
-  function askState() { stateEl.textContent = navigator.onLine === false ? 'Offline: answers are passages from the texts.' : 'Online: answers are written from the passages.'; }
+  function askState() { stateEl.textContent = navigator.onLine === false ? 'Offline: answers are passages from the texts.' : 'Online: answers come from the texts first, then from general knowledge, marked as such.'; }
   askState(); window.addEventListener('online', askState); window.addEventListener('offline', askState);
   /* One question to the server: {text, cut}. An error carries .status alone; the server's own words are never shown to a reader. */
   async function askServer(messages) {
@@ -754,9 +764,9 @@ footer.ccn{max-width:1180px;margin:0 auto;padding:16px;color:var(--muted);font-s
   $('#askForm').onsubmit = async (e) => {
     e.preventDefault(); const q = $('#askIn').value.trim(); if (!q || asking) return; $('#askIn').value = '';
     addMsg('me', q);
-    const STOP = new Set('a an and are as at be by did do does for from had has have how in is it its of on or that the this to was were what when where which who whom why with about tell me please'.split(' '));
+    const STOP = new Set('a an and are as at be by did do does for from had has have how in is it its of on or that the this to was were what when where which who whom why with about tell me please he she they his her their you your i we can could say says said there'.split(' '));
     const kw = q.replace(/[?？!.,，。:;'"“”‘’()]/g, ' ').split(/\s+/).filter((w) => w && !STOP.has(w.toLowerCase()) && (w.length > 1 || /[\u3400-\u9fff]/.test(w))).slice(0, 6);
-    const hits = search(kw.join(' ') || q, 6, kw.length > 1);
+    const hits = /[㐀-鿿]{2}/.test(q) ? searchPairs(q, 6) : search(kw.join(' ') || q, 6, kw.length > 1);
     const passages = () => hits.length ? 'Passages from the texts:\n\n' + hits.slice(0, 4).map((h) => `• ${h.t.slice(0, 420)}${h.t.length > 420 ? '…' : ''}\n   (${DOCS.find((d) => d.id === h.doc).title} · ${h.title})`).join('\n\n') : 'I found no passage for that. Try other words.';
     if (navigator.onLine === false || !ASK_URL) { addMsg('bot', passages()); return; }
     const wait = addMsg('bot wait', 'Reading the texts…');
