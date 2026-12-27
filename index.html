@@ -11265,7 +11265,7 @@ breakthrough in the Sinicization of Islam in China.</p>
 <script>
 (() => {
   /* the date and the build shown at the foot: set by hand at each release */
-  const APP_UPDATED = '27 December 2026, 19:06 UTC', APP_BUILD = '2026.12.27-1906';
+  const APP_UPDATED = '27 December 2026, 19:08 UTC', APP_BUILD = '2026.12.27-1908';
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
   /* ---------- catalogue ---------- */
@@ -11639,8 +11639,8 @@ breakthrough in the Sinicization of Islam in China.</p>
     for (const g of groups) add(INDEX.filter((e) => {
       const k = g.tests.filter((t) => t.test(e.n)).length; if (k) forms.set(e, (forms.get(e) || 0) + k); return k; }), 0.25);
     for (const w of words) { const t = /[a-z0-9]/.test(w) ? new RegExp('(?<![a-z0-9])' + w) : new RegExp(w); add(INDEX.filter((e) => t.test(e.n))); }
-    const order = [...score.keys()].sort((a, b) => score.get(b) - score.get(a) || (forms.get(b) || 0) - (forms.get(a) || 0));
-    const named = order.filter((e) => forms.has(e)).slice(0, max / 2);   // at least half the places are for the name itself
+    const order = [...score.keys()].sort((a, b) => score.get(b) - score.get(a) || (forms.get(b) || 0) - (forms.get(a) || 0) || Math.min(b.t.length, 400) - Math.min(a.t.length, 400));   // last, a passage before a caption
+    const named = order.filter((e) => forms.has(e)).slice(0, Math.ceil(max / 3));   // at least a third of the places are for the name itself
     const chosen = new Set([...named, ...order.filter((e) => !named.includes(e))].slice(0, max)), hits = order.filter((e) => chosen.has(e));
     hits.marks = [...groups.flatMap((g) => g.forms), ...words];   // what to show in bold, in place of the question's own words
     return hits;
