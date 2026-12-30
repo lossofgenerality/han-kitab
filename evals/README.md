@@ -18,7 +18,7 @@ Six questions were run: HK-09, SRC-01, SRC-04, SRC-06, CNT-01 and CNT-03.
 - Search hits are deduplicated, scored with term rarity and length normalisation, and checked against section titles.
 - For contemporary questions, all selected Chinese sources (Classes A-C) are supplied, with class and date labels.
 - Questions about criticism, control or rights add the research report's critical view to the passages.
-- The persona is shorter and tells the Guide to report named source positions rather than give a personal verdict.
+- The persona is shorter and, at this stage, told the Guide to report named source positions rather than give a personal verdict. That instruction was removed later (see below).
 - The Ask UI now distinguishes an AI refusal from a connection failure.
 
 ### Result, 30 December 2026 (build 2026.12.30-0305)
@@ -39,3 +39,7 @@ The same six questions were run on the live page:
 - All six returned HTTP 200 and `stop_reason: end_turn`.
 - CNT-01 and CNT-03 now answer. They did not give a personal verdict: they gave attributed official, Class B, critical-report and general-knowledge positions, with a separate "From general knowledge" marker.
 - SRC-06 again gave the Class A/B/C definitions; HK-09, SRC-01 and SRC-04 also answered.
+
+## Direct assessment, 30 December 2026 (build 2026.12.30-0557)
+
+At Dara's instruction, the rule against a personal verdict was removed from the persona. The exact CNT-03 question was run on the live page; the answer ended with "My assessment is that many of these policies are severely repressive, especially towards Uyghurs", followed by the qualification that whether this amounts to hostility to Muslims as such is debated. The record is `runs/2026-12-30-0557-cnt03-direct.json`.
