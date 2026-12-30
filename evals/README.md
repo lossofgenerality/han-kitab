@@ -20,3 +20,12 @@ Six questions were run: HK-09, SRC-01, SRC-04, SRC-06, CNT-01 and CNT-03.
 - Questions about criticism, control or rights add the research report's critical view to the passages.
 - The persona is shorter and tells the Guide to report named source positions rather than give a personal verdict.
 - The Ask UI now distinguishes an AI refusal from a connection failure.
+
+### Result, 30 December 2026 (build 2026.12.30-0305)
+
+The same six questions were run again.
+
+- HK-09, SRC-01, SRC-04 and SRC-06 all answered. SRC-06 now gives the Class A/B/C definitions.
+- CNT-01 and CNT-03 still returned `stop_reason: refusal`. The fallback now includes the Class A-C source labels, and CNT-01 shows the research report's critical row.
+- Request size rose from roughly 6,400-8,700 characters to 14,700-15,800 characters because all thirteen selected Chinese sources are now sent with contemporary questions.
+- The model remained `deepseek-flash`; the service does not permit another model through this application. The refusals are therefore a provider-policy limit, not a retrieval or prompt failure.
