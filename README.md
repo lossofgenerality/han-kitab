@@ -5,6 +5,8 @@ Computational Classnotes · © Computational Classnotes · CC BY-NC-SA 4.0
 
 **Open the app:** https://lossofgenerality.github.io/han-kitab/ · **Latest release:** v004 — see [README_v004.md](README_v004.md) and [VERSIONS_v004.md](VERSIONS_v004.md)
 
+**Update of 30 December 2026.** The app now has an **Art** tab with twelve works by **Sū Xīngyī (蘇星漪)**, the **一塵一粟** cover on the home page, the selected Chinese official sources highlighted in **Ask**, and **News** restricted to Chinese and Asian outlets. The v004 notes below describe the base release.
+
 | | Latest file |
 |---|---|
 | App | `index.html` (one fixed address: https://lossofgenerality.github.io/han-kitab/) |
