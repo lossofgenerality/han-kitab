@@ -11317,7 +11317,7 @@ breakthrough in the Sinicization of Islam in China.</p>
 <script>
 (() => {
   /* the date and the build shown at the foot: set by hand at each release */
-  const APP_UPDATED = '30 December 2026, 01:35 UTC', APP_BUILD = '2026.12.30-0135';
+  const APP_UPDATED = '30 December 2026, 02:28 UTC', APP_BUILD = '2026.12.30-0228';
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
   /* ---------- catalogue ---------- */
@@ -11749,7 +11749,7 @@ breakthrough in the Sinicization of Islam in China.</p>
       const r = await fetch(ASK_URL, { method: 'POST', headers: { 'content-type': 'application/json' }, signal: ctl.signal, body: JSON.stringify({ max_tokens: 1500, system: PERSONA, messages }) });
       const j = await r.json().catch(() => null);
       const text = r.ok && j && Array.isArray(j.content) ? j.content.filter((c) => c.type === 'text').map((c) => c.text).join('').trim() : '';
-      if (!text) { const e = new Error('no answer'); e.status = r.status; throw e; }
+      if (!text) { const e = new Error('no answer'); e.status = r.status; e.refusal = !!(j && j.stop_reason === 'refusal'); throw e; }
       return { text, cut: j.stop_reason === 'max_tokens' };
     } finally { clearTimeout(timer); }
   }
@@ -11813,7 +11813,10 @@ breakthrough in the Sinicization of Islam in China.</p>
       convo.push({ role: 'assistant', content: text });
     } catch (err) {
       convo.pop();
-      wait.textContent = (err.status === 429 ? 'The written answers are used up for now; please try again later.' : 'No written answer could be had just now.') + '\n\n' + passages();
+      const why = err.status === 429 ? 'The written answers are used up for now; please try again later.'
+        : err.refusal ? 'The AI is connected, but it declined to answer this question.'
+        : 'No written answer could be had just now.';
+      wait.textContent = why + '\n\n' + passages();
     } finally { wait.className = 'msg bot'; asking = false; $('#sendBtn').disabled = false; }
   };
 
