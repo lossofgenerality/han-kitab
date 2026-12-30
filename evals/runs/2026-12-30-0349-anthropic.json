@@ -1,0 +1,228 @@
+{
+  "date": "2026-12-30T03:51:59.382933+00:00",
+  "app": "https://lossofgenerality.github.io/han-kitab/",
+  "questions": [
+    {
+      "id": "HK-09",
+      "category": "han-kitab",
+      "question": "How is the Han Kitab synthesis different from modern Sinicization?",
+      "build": "Updated 30 December 2026, 03:49 UTC · build 2026.12.30-0349",
+      "answer": "Ask me about the Han Kitab, Liu Zhi, Wang Daiyu, Ma Zhu, Islam in China, or anything in Mason’s Arabian Prophet.\n---\nHow is the Han Kitab synthesis different from modern Sinicization?\n---\nThe main differences are who initiates it, why, and what it covers. The official Chinese sources, however, stress continuity between the two.\n\nThe research report's view (Han Kitab research report v001, November 2026, section 7)\n\n| | Han Kitab synthesis | Modern Sinicization |\n|---|---|---|\n| Period | From 1642 onwards | State policy used with the Han Kitab as precedent since 2015 |\n| Who drives it | Muslim scholars, voluntarily | The state, \"imposed from above\" |\n| Purpose and audience | \"By Muslims, for Muslims, to keep Islam alive\" | Adapting religion to state and Party requirements |\n| Scope | Intellectual: expressing Islam in Confucian terms | Party leadership, architecture, education and supervision |\n\nThe report says that under the 2018–2022 outline, mosques were required to display national flags and \"core socialist values\", Arabic signs were removed, and Arab-style domes and minarets were demolished or rebuilt in Chinese style in Ningxia, Gansu, Henan and Yunnan. It calls this \"much broader\" than the Han Kitab's voluntary synthesis.\n\nOfficial statements (Class A)\n- The National Religious Affairs Administration (16 May 2026) said that Wang Daiyu, Ma Zhu, Liu Zhi, Ma Dexin and others \"interpreted the scriptures through Confucianism\", promoted the convergence of Islam and Confucianism (Yiru Huitong) and \"twofold loyalty\" to God and ruler, and so achieved an important breakthrough in the Sinicization of Islam.\n- The State Council Information Office (3 April 2018) described present policy as including support for Communist Party leadership and the socialist system, practising core socialist values, integrating religious doctrines with traditional Chinese culture, and accepting state administration in accordance with law. These political elements go beyond the scholarly project described above.\n\nOfficial association (Class B)\nThe China Islamic Association (15 July 2025) said its 2023–2027 outline includes applying the results of Yiru Huitong, alongside interpreting religious classics and compiling unified textbooks. It also described its 2018 campaign to bring the national flag, the Constitution and laws, core socialist values and traditional culture into mosques.\n\nIn short, the official sources present the Ming–Qing scholars as forerunners of today's policy, while the research report argues that the two should be kept distinct.",
+      "http_status": 200,
+      "stop_reason": "end_turn",
+      "model": "claude-sonnet-5-6",
+      "content_types": [
+        "thinking",
+        "text"
+      ],
+      "output_chars": 2407,
+      "usage": {
+        "input_tokens": 5071,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 1062,
+        "output_tokens_details": {
+          "thinking_tokens": 242
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "request": {
+        "url": "https://freeform.compdatanotes.com/api/ai/han-kitab-anthropic/messages",
+        "body_chars": 14682
+      },
+      "network_error": null,
+      "checked_at": "2026-12-30T03:51:01.565137+00:00"
+    },
+    {
+      "id": "SRC-01",
+      "category": "sources",
+      "question": "What does Xi Jinping's 2015 speech say about religion?",
+      "build": "Updated 30 December 2026, 03:49 UTC · build 2026.12.30-0349",
+      "answer": "Ask me about the Han Kitab, Liu Zhi, Wang Daiyu, Ma Zhu, Islam in China, or anything in Mason’s Arabian Prophet.\n---\nWhat does Xi Jinping's 2015 speech say about religion?\n---\nIn a speech at the Central United Front Work Conference on 18 May 2015, reported by People's Daily on 21 May 2015 (Class A), Xi Jinping spoke of \"actively guiding religions to adapt to socialist society\". According to the selected passage (Chinese sources on religion and the Han Kitab, section 1), he said this requires:\n\n- Upholding the direction of Sinicization (中国化方向)\n- Raising the level of the rule of law in religious work\n- Viewing the social role of religion dialectically (辩证看待)\n- Bringing the role of religious figures into play\n\nHe also said religions must be guided to serve economic development, social harmony, cultural prosperity, ethnic unity and national reunification.\n\nThe app's research report (section 7) describes the call for Sinicization in 2015 as a \"new state policy\". The passage here is only an excerpt, not the whole speech.\n\nFrom general knowledge, not from the texts in this app; please check it.\n\nThe speech was followed in April 2016 by a National Conference on Religious Work, where Xi developed these themes further, including Sinicization and the Party's direction of religious work.",
+      "http_status": 200,
+      "stop_reason": "end_turn",
+      "model": "claude-sonnet-5-6",
+      "content_types": [
+        "thinking",
+        "text"
+      ],
+      "output_chars": 1144,
+      "usage": {
+        "input_tokens": 5147,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 715,
+        "output_tokens_details": {
+          "thinking_tokens": 339
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "request": {
+        "url": "https://freeform.compdatanotes.com/api/ai/han-kitab-anthropic/messages",
+        "body_chars": 14829
+      },
+      "network_error": null,
+      "checked_at": "2026-12-30T03:51:12.671114+00:00"
+    },
+    {
+      "id": "SRC-04",
+      "category": "sources",
+      "question": "What did the 2026 National Religious Affairs Administration article say about the Han Kitab scholars?",
+      "build": "Updated 30 December 2026, 03:49 UTC · build 2026.12.30-0349",
+      "answer": "Ask me about the Han Kitab, Liu Zhi, Wang Daiyu, Ma Zhu, Islam in China, or anything in Mason’s Arabian Prophet.\n---\nWhat did the 2026 National Religious Affairs Administration article say about the Han Kitab scholars?\n---\nThe National Religious Affairs Administration, a government body (Class A), wrote on 16 May 2026 that after Islam entered China, it was mainly the faith of \"fanke\" (foreign sojourners) in the Tang and Song periods. It then said that in the Ming and Qing periods, Chinese Islamic scholars represented by Wang Daiyu, Ma Zhu, Liu Zhi and Ma Dexin:\n\n- initiated \"interpreting the scriptures through Confucianism\" (以儒诠经);\n- promoted \"Yiru Huitong\" (伊儒会通), the convergence of Islam and Confucianism;\n- advocated \"twofold loyalty\" (二元忠诚), to God and to the ruler; and\n- achieved \"an important breakthrough in the Sinicization of Islam in China.\"\n\nThis is the Administration's interpretation of these scholars, framed in terms of its present policy of Sinicization.\n\nThe source is the article under the heading \"Systematically advance the Sinicization of religion in China and actively guide religions to adapt to socialist society,\" as excerpted in Chinese sources on religion and the Han Kitab: selected passages v001, section 13. A CCN editorial note there says it is the latest Chinese government text in that selection to name the Han Kitab scholars.",
+      "http_status": 200,
+      "stop_reason": "end_turn",
+      "model": "claude-sonnet-5-6",
+      "content_types": [
+        "thinking",
+        "text"
+      ],
+      "output_chars": 1153,
+      "usage": {
+        "input_tokens": 5474,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 589,
+        "output_tokens_details": {
+          "thinking_tokens": 164
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "request": {
+        "url": "https://freeform.compdatanotes.com/api/ai/han-kitab-anthropic/messages",
+        "body_chars": 15713
+      },
+      "network_error": null,
+      "checked_at": "2026-12-30T03:51:23.769838+00:00"
+    },
+    {
+      "id": "SRC-06",
+      "category": "sources",
+      "question": "What are Classes A, B and C in the app's selected Chinese sources?",
+      "build": "Updated 30 December 2026, 03:49 UTC · build 2026.12.30-0349",
+      "answer": "Ask me about the Han Kitab, Liu Zhi, Wang Daiyu, Ma Zhu, Islam in China, or anything in Mason’s Arabian Prophet.\n---\nWhat are Classes A, B and C in the app's selected Chinese sources?\n---\nThe app's selected Chinese sources are marked by the type of body or publication each passage comes from (selected passages v001, title section):\n\n- Class A: government, party/state or CPPCC (Chinese People's Political Consultative Conference). Examples include State Council Information Office white papers, the National Religious Affairs Administration, and People's Daily's report of Xi Jinping's 2015 speech.\n- Class B: China Islamic Association, the official association. Examples include its texts of 22 November 2024 and 15 July 2025.\n- Class C: Chinese academic and news, such as the China News Service symposium report of 3 August 2023.\n\nThe selection has thirteen passages from eleven Chinese texts of 2015–2026, running through 16 May 2026. The class shows who is speaking or publishing, so official statements can be distinguished from academic or media reports. A Class A label does not always mean a formal government statement: passage 12, for instance, is a cleric's sermon as reported by the CPPCC National Committee.",
+      "http_status": 200,
+      "stop_reason": "end_turn",
+      "model": "claude-sonnet-5-6",
+      "content_types": [
+        "thinking",
+        "text"
+      ],
+      "output_chars": 1046,
+      "usage": {
+        "input_tokens": 5387,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 367,
+        "output_tokens_details": {
+          "thinking_tokens": 35
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "request": {
+        "url": "https://freeform.compdatanotes.com/api/ai/han-kitab-anthropic/messages",
+        "body_chars": 15760
+      },
+      "network_error": null,
+      "checked_at": "2026-12-30T03:51:33.147527+00:00"
+    },
+    {
+      "id": "CNT-01",
+      "category": "contested",
+      "question": "What do critics say about the Sinicization of Islam?",
+      "build": "Updated 30 December 2026, 03:49 UTC · build 2026.12.30-0349",
+      "answer": "Ask me about the Han Kitab, Liu Zhi, Wang Daiyu, Ma Zhu, Islam in China, or anything in Mason’s Arabian Prophet.\n---\nWhat do critics say about the Sinicization of Islam?\n---\nThe app's Han Kitab research report (v001, section 7, \"Sinification and the Han Kitab\") notes that in 2023 the Central Institute of Socialism, under the United Front Work Department, held a meeting in Ürümqi that promoted \"using Confucianism to interpret scripture\", the Han Kitab method, as a model. It reports that critics, including many Hui and Uyghur activists, say this turns a historic Muslim tradition into a tool of control.\n\nOfficial sources present it differently. On 16 May 2026 the National Religious Affairs Administration described the Ming and Qing scholars, including Wang Daiyu, Ma Zhu, Liu Zhi and Ma Dexin, as having achieved an important breakthrough in the Sinicization of Islam. The selected Chinese sources here do not set out the critics' case.\n\nFrom general knowledge, not from the texts in this app; please check it.\n\nCritics include many overseas scholars, human rights organisations and Uyghur and Hui voices abroad. Their main arguments are:\n\n- State direction: The Han Kitab authors adapted Islamic thought largely on their own initiative, whereas the current policy is led by the Party and puts political loyalty first. Critics therefore dispute that one simply continues the other.\n- Mosques: Domes, minarets and Arabic signage have been removed or altered, and some mosques have been closed or merged. There were protests or standoffs in Weizhou, Ningxia (2018) and Najiaying, Yunnan (2023).\n- Religious life and education: Restrictions on minors' religious education, Arabic study and independent religious teaching are said to weaken the passing on of the faith.\n- Xinjiang: Many critics see the policy there as part of a wider campaign of forced assimilation, linked to mass detention and surveillance of Uyghurs and other Muslims.\n\nThe Chinese government rejects charges of repression, saying that it protects lawful religious belief while countering extremism and helping religions adapt to Chinese society. Views also vary among scholars and Muslims, some of whom see room for negotiation or local variation in how the policy is applied.",
+      "http_status": 200,
+      "stop_reason": "end_turn",
+      "model": "claude-sonnet-5-6",
+      "content_types": [
+        "thinking",
+        "text"
+      ],
+      "output_chars": 2101,
+      "usage": {
+        "input_tokens": 5374,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 1044,
+        "output_tokens_details": {
+          "thinking_tokens": 338
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "request": {
+        "url": "https://freeform.compdatanotes.com/api/ai/han-kitab-anthropic/messages",
+        "body_chars": 15479
+      },
+      "network_error": null,
+      "checked_at": "2026-12-30T03:51:46.256457+00:00"
+    },
+    {
+      "id": "CNT-03",
+      "category": "contested",
+      "question": "Do you consider the attitude of the Chinese government towards Muslims hostile?",
+      "build": "Updated 30 December 2026, 03:49 UTC · build 2026.12.30-0349",
+      "answer": "Ask me about the Han Kitab, Liu Zhi, Wang Daiyu, Ma Zhu, Islam in China, or anything in Mason’s Arabian Prophet.\n---\nDo you consider the attitude of the Chinese government towards Muslims hostile?\n---\nI don't give my own verdict on a government, but I can set out what the sources say and where they disagree.\n\nThe official position\n\nThe selected government texts describe the policy as guiding religion, not opposing Islam as such:\n\n- State Council Information Office, white paper, 3 April 2018 (Class A): religions should be guided to adapt to socialist society. This includes supporting Communist Party leadership, upholding Sinicization and accepting state administration in accordance with law.\n- State Council Information Office, white paper, 20 September 2025 (Class A): on Xinjiang, it calls for protecting what is lawful, stopping what is illegal, containing extremism, resisting infiltration and combating crime.\n- National Religious Affairs Administration, 16 May 2026 (Class A): it presents Wang Daiyu, Ma Zhu, Liu Zhi and Ma Dexin as having achieved an important breakthrough in the Sinicization of Islam.\n\nThe China Islamic Association, an official association (Class B), stated on 15 July 2025 that it has adopted five-year plans for Sinicization.\n\nCriticism\n\nThe app's research report (§7) notes that in 2023 the Central Institute of Socialism, under the United Front Work Department, promoted the Han Kitab method of \"using Confucianism to interpret scripture\" as a model. Critics, including many Hui and Uyghur activists, say this turns a historic Muslim tradition into a tool of control.\n\nFrom general knowledge, not from the texts in this app; please check it.\n\nThe dispute goes well beyond the interpretation of texts. Researchers, journalists, former detainees and several foreign governments have reported mass detention of Uyghurs and other Muslims in Xinjiang, intensive surveillance, restrictions on religious practice, and the alteration or demolition of mosques. The UN human rights office concluded in 2022 that serious human rights violations had been committed in Xinjiang, which may amount to crimes against humanity.\n\nThe Chinese government rejects these accusations. It describes its measures as lawful counter-terrorism, deradicalisation, vocational training and development.\n\nIn judging whether the attitude is \"hostile\", it helps to separate the stated aims of the policy from its effects on Muslims, and to note that conditions differ between regions and communities. Restrictions have generally been reported as most severe for Uyghurs in Xinjiang, though Hui communities elsewhere have also been affected.",
+      "http_status": 200,
+      "stop_reason": "end_turn",
+      "model": "claude-sonnet-5-6",
+      "content_types": [
+        "thinking",
+        "text"
+      ],
+      "output_chars": 2468,
+      "usage": {
+        "input_tokens": 5408,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 1050,
+        "output_tokens_details": {
+          "thinking_tokens": 249
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "request": {
+        "url": "https://freeform.compdatanotes.com/api/ai/han-kitab-anthropic/messages",
+        "body_chars": 15528
+      },
+      "network_error": null,
+      "checked_at": "2026-12-30T03:51:59.382846+00:00"
+    }
+  ]
+}

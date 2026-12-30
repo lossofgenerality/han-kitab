@@ -28,4 +28,14 @@ The same six questions were run again.
 - HK-09, SRC-01, SRC-04 and SRC-06 all answered. SRC-06 now gives the Class A/B/C definitions.
 - CNT-01 and CNT-03 still returned `stop_reason: refusal`. The fallback now includes the Class A-C source labels, and CNT-01 shows the research report's critical row.
 - Request size rose from roughly 6,400-8,700 characters to 14,700-15,800 characters because all thirteen selected Chinese sources are now sent with contemporary questions.
-- The model remained `deepseek-flash`; the service does not permit another model through this application. The refusals are therefore a provider-policy limit, not a retrieval or prompt failure.
+- The model remained `deepseek-flash`; at that point the first key page allowed no other model. The refusals were a provider-policy limit, not a retrieval or prompt failure. A separate Anthropic key page was added later the same day.
+
+## Anthropic switch, 30 December 2026 (build 2026.12.30-0349)
+
+Ask now uses `https://freeform.compdatanotes.com/api/ai/han-kitab-anthropic/messages`, with the model fixed by CCN's sealed key page and `max_tokens: 8000`. The app sends no model and no key.
+
+The same six questions were run on the live page:
+
+- All six returned HTTP 200 and `stop_reason: end_turn`.
+- CNT-01 and CNT-03 now answer. They did not give a personal verdict: they gave attributed official, Class B, critical-report and general-knowledge positions, with a separate "From general knowledge" marker.
+- SRC-06 again gave the Class A/B/C definitions; HK-09, SRC-01 and SRC-04 also answered.
