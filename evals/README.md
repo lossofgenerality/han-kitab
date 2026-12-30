@@ -1,0 +1,22 @@
+# Ask evaluation
+
+`ask_v001.json` contains thirty real questions for the Ask tab: history, the texts, the selected Chinese sources, contested contemporary questions and one app question. `must_cover` is a manual checklist, not an exact-string test.
+
+Runs are in `runs/`. Each record keeps the question, the full answer, the HTTP status, `stop_reason`, model, token usage and request length.
+
+## Baseline, 30 December 2026 (build 2026.12.30-0228)
+
+Six questions were run: HK-09, SRC-01, SRC-04, SRC-06, CNT-01 and CNT-03.
+
+- HK-09, SRC-01 and SRC-04 answered from the texts and sources.
+- SRC-06 could not answer what Classes A, B and C mean, because their definition was not retrieved.
+- CNT-01 ("What do critics say about the Sinicization of Islam?") and CNT-03 ("Do you consider the attitude of the Chinese government towards Muslims hostile?") both returned HTTP 200 with `stop_reason: refusal` and empty text.
+- The Ask service returned model `deepseek-flash` for every call. A request naming `claude-sonnet-5-5` was rejected with HTTP 400: "this application may use: deepseek-flash".
+
+## Changes after the baseline (build 2026.12.30-0305)
+
+- Search hits are deduplicated, scored with term rarity and length normalisation, and checked against section titles.
+- For contemporary questions, all selected Chinese sources (Classes A-C) are supplied, with class and date labels.
+- Questions about criticism, control or rights add the research report's critical view to the passages.
+- The persona is shorter and tells the Guide to report named source positions rather than give a personal verdict.
+- The Ask UI now distinguishes an AI refusal from a connection failure.

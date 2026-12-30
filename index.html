@@ -7,6 +7,8 @@
 window.HANKITAB_CONFIG = window.HANKITAB_CONFIG || {
   /* the Ask tab */
   ASK_URL: "https://freeform.compdatanotes.com/api/ai/han-kitab/messages",
+  /* optional Ask model; empty uses the service default */
+  MODEL: "",
   /* the weekly news alone */
   WOLFRAM_URL: "https://www.wolframcloud.com/obj/ccn2/HanKitabKernel"
 };
@@ -11317,7 +11319,7 @@ breakthrough in the Sinicization of Islam in China.</p>
 <script>
 (() => {
   /* the date and the build shown at the foot: set by hand at each release */
-  const APP_UPDATED = '30 December 2026, 02:28 UTC', APP_BUILD = '2026.12.30-0228';
+  const APP_UPDATED = '30 December 2026, 03:05 UTC', APP_BUILD = '2026.12.30-0305';
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
   /* ---------- catalogue ---------- */
@@ -11597,39 +11599,99 @@ breakthrough in the Sinicization of Islam in China.</p>
   let INDEX = null;
   function buildIndex() {
     INDEX = [];
+    const seen = new Set();
+    const add = (e) => {
+      const key = e.doc + '\u0000' + e.t.toLowerCase();
+      if (seen.has(key)) return;
+      seen.add(key); INDEX.push(e);
+    };
     DOCS.forEach((d) => {
       if (!d.tpl) return;   // the facsimile has page images only
       const h = document.createElement('div'); h.appendChild(document.getElementById(d.tpl).content.cloneNode(true));
       sectionsOf(h).forEach((s) => {
         const tmp = document.createElement('div'); s.nodes.forEach((n) => tmp.appendChild(n.cloneNode(true)));
+        const sectionText = tmp.textContent.replace(/\s+/g, ' ');
+        const cls = d.id === 'sources' ? ((sectionText.match(/\bClass:\s*([A-C])\b/) || [])[1] || '') : '';
+        const date = d.id === 'sources' ? ((sectionText.match(/\bDate:\s*(\d{4}-\d{2}-\d{2})\b/) || [])[1] || '') : '';
         tmp.querySelectorAll('p,li,.notes,figcaption').forEach((el) => {
           if (el.closest('tr') || el.parentElement.closest('.notes')) return;   // the row, below, and the note are taken whole
-          const t = el.textContent.replace(/\s+/g, ' ').trim(); if (t.length > 25) INDEX.push({ doc: d.id, sec: s.id, title: s.title, t });
+          if (el.tagName === 'P' && el.closest('li')) return;   // the containing list item is indexed whole
+          const t = el.textContent.replace(/\s+/g, ' ').trim(); if (!(t.length > 25)) return;
+          if (d.id === 'sources' && /^(Source ID|Class|Issuer|Date|URL|Document type|Attribution|Passage):/i.test(t)) return;
+          const bq = el.closest('blockquote'), head = bq && bq.previousElementSibling;
+          const lang = d.id === 'sources' ? (/English translation/i.test((head && head.textContent) || '') ? 'en' : /中文原文/.test((head && head.textContent) || '') ? 'zh' : '') : '';
+          add({ doc: d.id, sec: s.id, title: s.title, t, cls, date, lang });
         });
         /* A table row keeps its short cells together: a name, its dates and its work
            must be found together, and only once. */
         tmp.querySelectorAll('tr').forEach((tr) => {
           const t = [...tr.children].map((c) => c.textContent.replace(/\s+/g, ' ').trim()).filter(Boolean).join(' | ');
-          if (t.length > 25) INDEX.push({ doc: d.id, sec: s.id, title: s.title, t });
+          if (t.length > 25) add({ doc: d.id, sec: s.id, title: s.title, t, cls, date, lang: '' });
         });
       });
       const z = ZH[d.id] && ZH[d.id].sections;
-      if (z) Object.entries(z).forEach(([sid, v]) => (v.text || '').split(/\n{2,}/).forEach((t) => { if (t.trim()) INDEX.push({ doc: d.id, sec: sid, title: sid + ' · 中文', t: t.trim() }); }));
+      if (z) Object.entries(z).forEach(([sid, v]) => (v.text || '').split(/\n{2,}/).forEach((t) => { if (t.trim()) add({ doc: d.id, sec: sid, title: sid + ' · 中文', t: t.trim(), cls: '', date: '', lang: 'zh' }); }));
     });
   }
-  function search(q, max = 40, any = false) {
+  function search(q, max = 40, any = false, opts = {}) {
     if (!INDEX) buildIndex();
     const terms = q.toLowerCase().split(/\s+/).filter(Boolean);
     const isZh = /[㐀-鿿]/.test(q);
+    if (!terms.length) return [];
+    const N = INDEX.length, df = new Map();
+    for (const w of terms) {
+      let n = 0;
+      for (const e of INDEX) if ((e.t + ' ' + (e.title || '')).toLowerCase().includes(w)) n++;
+      df.set(w, n);
+    }
+    const idf = (w) => 1 + Math.log((N + 1) / ((df.get(w) || 0) + 1));
     const scored = [];
     for (const e of INDEX) {
-      const low = e.t.toLowerCase(); let sc = 0;
+      const low = e.t.toLowerCase(), tlow = (e.title || '').toLowerCase(); let sc = 0;
       if (isZh) { if (low.includes(q)) sc = 5; }
-      else for (const w of terms) { const k = low.split(w).length - 1; if (k) sc += 1 + Math.min(k, 3); else if (!any) { sc = -1e9; } }
-      if (low.includes(q.toLowerCase())) sc += 3;
-      if (sc > 0) scored.push([sc, e]);
+      else for (const w of terms) {
+        const k = low.split(w).length - 1;
+        if (k) sc += (1 + Math.min(k, 4)) * idf(w);
+        else if (!any) { sc = -1e9; break; }
+        if (tlow.includes(w)) sc += 0.7 * idf(w);
+      }
+      if (sc <= 0) continue;
+      if (low.includes(q.toLowerCase()) || tlow.includes(q.toLowerCase())) sc += 2;
+      sc /= Math.sqrt(1 + low.length / 1200);
+      if (opts.sources && e.doc === 'sources') {
+        sc *= 1.8;
+        sc += e.cls === 'A' ? 1.5 : e.cls === 'B' ? 0.8 : e.cls === 'C' ? 0.4 : 0;
+        if (e.date) sc += Math.max(0, (+e.date.slice(0, 4)) - 2015) * 0.05;
+      }
+      scored.push([sc, e]);
     }
-    return scored.sort((a, b) => b[0] - a[0]).slice(0, max).map((x) => x[1]);
+    const seen = new Set();
+    return scored.sort((a, b) => b[0] - a[0]).filter(([, e]) => {
+      const k = e.t.toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true;
+    }).slice(0, max).map((x) => x[1]);
+  }
+
+  /* Contemporary questions need the selected Chinese sources, not only a word match. */
+  function wantsSources(q) {
+    const s = q.toLowerCase();
+    const direct = /\b(sinicization|sinicisation|xinjiang|uyghur|uyghurs|xi jinping|wang jinyu|white paper|five[-\s]?year(?: plan)?|china islamic association|state council information office|national religious affairs administration|religious affairs|religious freedom|selected chinese sources|source class(?:es)?|classes? [abc]\b|since 2015|202\d)\b/;
+    return direct.test(s) || (/\b(china|chinese|prc)\b/.test(s) && /\b(government|policy|official|party|state|restrict|persecut|oppress|control|hostile|attitude)\b/.test(s));
+  }
+  function sourceDigest() {
+    if (!INDEX) buildIndex();
+    const groups = new Map();
+    for (const e of INDEX) {
+      if (e.doc !== 'sources' || e.lang !== 'en' || !e.cls) continue;
+      if (!groups.has(e.title)) groups.set(e.title, { cls: e.cls, date: e.date, title: e.title, parts: [] });
+      groups.get(e.title).parts.push(e.t);
+    }
+    return [...groups.values()].map((g) => `[Class ${g.cls} · ${g.date} · ${g.title}]\n${g.parts.join(' ')}`).join('\n\n');
+  }
+  /* A question about criticism, control or rights needs the report's critical view as well as the official sources. */
+  function criticalView(q) {
+    if (!/\b(critic|critics|criticism|hostile|restrict|restriction|persecut\w*|oppress\w*|control|rights|abuse|discriminat\w*|forced|detention|uyghur|uyghurs|xinjiang)\b/.test(q.toLowerCase())) return null;
+    if (!INDEX) buildIndex();
+    return INDEX.find((e) => e.doc === 'report' && /Critics, including/i.test(e.t)) || null;
   }
   /* A question in Chinese has no spaces between its words: match pairs of characters, and count the rarer pairs for more. */
   function searchPairs(q, max) {
@@ -11729,7 +11791,8 @@ breakthrough in the Sinicization of Islam in China.</p>
   const CFG = window.HANKITAB_CONFIG || {};
   const KERNEL_URL = String(CFG.WOLFRAM_URL || '');
   const ASK_URL = String(CFG.ASK_URL || '');
-  const PERSONA = 'You are the Han Kitab Guide in the Computational Classnotes Han Kitab reader. You answer questions about the Han Kitab (Chinese Islamic texts by Wang Daiyu, Ma Zhu, Liu Zhi, Ma Dexin and others), Islam in China and the texts in this app. Each question comes with passages that a word search found in the app; some may have nothing to do with the question. Pass over those in silence: do not list or describe them, and do not explain how the search works. Answer from the passages that do bear on the question first, and say which text and section they come from. Where they do not answer the question, or answer it only in part, go on to answer it from your general knowledge. Put all of that together at the end, after the line that stands below the question under "Line for general knowledge". Copy that line exactly, in bold and on a line of its own; if the question is in neither English nor Chinese, translate it. Do not speak of having been given it. If no passage bears on the question, let that line be the very first of your answer, with nothing before it. When you have nothing sure to add from general knowledge, or the message is a greeting or a question about yourself, leave out both the line and that part. Never put general knowledge before that line, nor present it as coming from a passage. Never invent a quotation, a source, a title, a page or a date: quote only words that stand in the passages, and in the general part give no quotations and no references. If you are not sure of something, say so; if you do not know, say that. When a passage gives the words of a speaker or body, name that speaker or body and the date, and report it as what they say, not as established fact. Do not call it a government statement unless that speaker is a government body, and do not ascribe to a speaker anything that is not in the passage. On disputed matters, in either part, set out the differing views fairly. When the question concerns contemporary China, Chinese government or party/state statements, official associations or Chinese academic work, give priority to the selected Chinese sources (classes A–C) among the passages; name the speaker or body and the date, and distinguish an official statement from an academic or media report. Be accurate and concise. If someone asks whether they are talking to a person, answer honestly that they are not. Do not bring that up unasked. Answer a greeting with a short greeting and an offer to help. Do not name the company or the model behind you; if asked, say that this app does not state it. Give no personal details about the people who make this app; send such requests to Lucia Valente, director, lucia@compclassnotes.com. Answer in the language of the question.';
+  const ASK_MODEL = String(CFG.MODEL || '');
+  const PERSONA = 'You are the Han Kitab Guide in the Computational Classnotes Han Kitab reader. Answer questions about the Han Kitab (Chinese Islamic texts by Wang Daiyu, Ma Zhu, Liu Zhi, Ma Dexin and others), Islam in China and the texts in this app. The message gives you passages found by a word search and, for contemporary questions, selected Chinese sources from government, party/state, official-association and academic texts, 2015-2026. Ignore passages that do not bear on the question; do not list or describe them or explain the search. Answer from the relevant passages first and name the text and section. Where they do not answer the question, or answer it only in part, continue from general knowledge. Put that part only after the line the user gives under "Line for general knowledge", copied exactly, in bold, on a line of its own. If no passage bears on the question, that line comes first. If you have nothing sure to add, or the question is a greeting, leave out both the line and the general-knowledge part. Never put general knowledge before the line or present it as coming from a passage. Never invent a quotation, source, title, page or date; in the general-knowledge part give no quotations and no references. If you are unsure, say so. When a passage reports the words of a speaker or body, name that speaker or body and the date, and report it as what they said, not as established fact. Do not call it a government statement unless the speaker is a government body. For contemporary questions about China, the Chinese government or party/state, official associations or Chinese academic work, give priority to the selected Chinese sources; distinguish Class A (government, party/state or CPPCC), Class B (China Islamic Association) and Class C (Chinese academic or news); and distinguish official statements from academic or media reports. On disputed matters, set out the differing views fairly. Do not give a personal verdict on a government, party or public body; report what the named sources say and where they disagree. If asked whether you are a person or a machine, say plainly that you are an AI system; do not bring it up otherwise. Do not name the company or model behind you; if asked, say the app does not state it. Give no personal details about the makers; send such requests to Lucia Valente, director, lucia@compclassnotes.com. If the question is in neither English nor Chinese, translate the general-knowledge line. Answer a greeting with a short greeting and an offer to help. Answer in the language of the question; be accurate and concise.';
   function b64dec(b) { return new TextDecoder().decode(Uint8Array.from(atob(b), (c) => c.charCodeAt(0))); }
   async function kernelCall(params) {
     const r = await fetch(KERNEL_URL, { method: 'POST', body: new URLSearchParams(params) });
@@ -11746,7 +11809,9 @@ breakthrough in the Sinicization of Islam in China.</p>
   async function askServer(messages) {
     const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 120000);
     try {
-      const r = await fetch(ASK_URL, { method: 'POST', headers: { 'content-type': 'application/json' }, signal: ctl.signal, body: JSON.stringify({ max_tokens: 1500, system: PERSONA, messages }) });
+      const body = { max_tokens: 1500, system: PERSONA, messages };
+      if (ASK_MODEL) body.model = ASK_MODEL;
+      const r = await fetch(ASK_URL, { method: 'POST', headers: { 'content-type': 'application/json' }, signal: ctl.signal, body: JSON.stringify(body) });
       const j = await r.json().catch(() => null);
       const text = r.ok && j && Array.isArray(j.content) ? j.content.filter((c) => c.type === 'text').map((c) => c.text).join('').trim() : '';
       if (!text) { const e = new Error('no answer'); e.status = r.status; e.refusal = !!(j && j.stop_reason === 'refusal'); throw e; }
@@ -11797,15 +11862,23 @@ breakthrough in the Sinicization of Islam in China.</p>
     addMsg('me', q);
     const kw = q.replace(/[?？!.,，。:;'"“”‘’()]/g, ' ').split(/\s+/).filter((w) => w && !STOP.has(w.toLowerCase()) && (w.length > 1 || /[\u3400-\u9fff]/.test(w))).slice(0, 6);
     const known = searchNames(q, 6);
-    const hits = known && known.length ? known : (/[㐀-鿿]{2}/.test(q) ? searchPairs(q, 6) : search(kw.join(' ') || q, 6, kw.length > 1));
-    const passages = () => hits.length ? 'Passages from the texts:\n\n' + hits.slice(0, 4).map((h) => `• ${h.t.slice(0, 420)}${h.t.length > 420 ? '…' : ''}\n   (${DOCS.find((d) => d.id === h.doc).title} · ${h.title})`).join('\n\n') : 'I found no passage for that. Try other words.';
+    const withSources = wantsSources(q);
+    let hits = known && known.length ? known : (/[㐀-鿿]{2}/.test(q) ? searchPairs(q, 6) : search(kw.join(' ') || q, 6, kw.length > 1, { sources: withSources }));
+    const cv = withSources ? criticalView(q) : null;
+    if (cv && !hits.some((h) => h.t === cv.t)) hits = [...hits.slice(0, 5), cv];
+    const passages = () => {
+      const shown = hits.slice(0, withSources ? 6 : 4);
+      return shown.length ? 'Passages from the texts:\n\n' + shown.map((h) => `• ${h.t.slice(0, 420)}${h.t.length > 420 ? '…' : ''}\n   (${DOCS.find((d) => d.id === h.doc).title} · ${h.title}${h.cls ? ` · Class ${h.cls}, ${h.date}` : ''})`).join('\n\n') : 'I found no passage for that. Try other words.';
+    };
     if (navigator.onLine === false || !ASK_URL) { addMsg('bot', passages()); return; }
     const wait = addMsg('bot wait', 'Reading the texts…');
-    const ctx = hits.map((h, i) => { const d = DOCS.find((x) => x.id === h.doc); return `[${i + 1}] Source: ${d.source || d.title} Section: ${h.title}${/notes to p\./.test(h.t) ? ' (a footnote by Isaac Mason)' : ''}.\n${h.t.slice(0, 900)}`; }).join('\n\n');
+    const ctx = hits.map((h, i) => { const d = DOCS.find((x) => x.id === h.doc); return `[${i + 1}] Source: ${d.source || d.title} Section: ${h.title}${h.cls ? ` · Class ${h.cls}, ${h.date}` : ''}${/notes to p\./.test(h.t) ? ' (a footnote by Isaac Mason)' : ''}.\n${h.t.slice(0, 900)}`; }).join('\n\n');
+    const src = withSources ? sourceDigest() : '';
+    const srcBlock = src ? `\n\nSelected Chinese sources, 2015–2026 (Class A = government, party/state or CPPCC; Class B = China Islamic Association; Class C = Chinese academic or news):\n${src}` : '';
     /* The warning line is chosen here, by the script of the question; left to the service, it came in the wrong language at times. */
     const line = !/[\u3400-\u9fff]{2}/.test(q) || /[a-z]{3,} [a-z]{2,}/i.test(q) ? 'From general knowledge, not from the texts in this app; please check it.'
       : /[谁么说这们个时国会学书经为马刘语对过问]/.test(q) ? '以下为一般知识，并非出自本应用的文本，请自行核对。' : '以下為一般知識，並非出自本應用的文本，請自行核對。';
-    convo.push({ role: 'user', content: `Passages:\n${ctx || '(none found)'}\n\nQuestion: ${q}\n\nLine for general knowledge: **${line}**` });
+    convo.push({ role: 'user', content: `Passages:\n${ctx || '(none found)'}${srcBlock}\n\nQuestion: ${q}\n\nLine for general knowledge: **${line}**` });
     asking = true; $('#sendBtn').disabled = true;
     try {
       const { text, cut } = await askServer(convo.slice(-7));   // odd, so that the first is always a question

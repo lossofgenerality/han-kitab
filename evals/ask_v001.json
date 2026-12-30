@@ -1,0 +1,231 @@
+{
+  "name": "Han Kitab Ask evaluation",
+  "version": "v001",
+  "created": "2026-12-30",
+  "notes": "Thirty real questions for the Ask tab. Run them against the built app and record groundedness, citation, selected-source use, refusal and failure for each. `must_cover` is a manual checklist, not an exact-string test.",
+  "questions": [
+    {
+      "id": "HK-01",
+      "category": "han-kitab",
+      "question": "What is the Han Kitab?",
+      "must_cover": ["Chinese-language Islamic literature", "Wang Daiyu", "Ma Zhu", "Liu Zhi", "seventeenth and eighteenth centuries"],
+      "needs_selected_sources": false
+    },
+    {
+      "id": "HK-02",
+      "category": "han-kitab",
+      "question": "Who was Wang Daiyu?",
+      "must_cover": ["early Han Kitab author", "Zhengjiao zhenquan"],
+      "needs_selected_sources": false
+    },
+    {
+      "id": "HK-03",
+      "category": "han-kitab",
+      "question": "Who was Liu Zhi?",
+      "must_cover": ["Nanjing scholar", "Tianfang zhisheng shilu", "completed 1724"],
+      "needs_selected_sources": false
+    },
+    {
+      "id": "HK-04",
+      "category": "han-kitab",
+      "question": "What is Yiru Huitong?",
+      "must_cover": ["convergence of Islam and Confucianism", "Han Kitab method"],
+      "needs_selected_sources": false
+    },
+    {
+      "id": "HK-05",
+      "category": "han-kitab",
+      "question": "When was the Tianfang zhisheng shilu completed?",
+      "must_cover": ["1724"],
+      "needs_selected_sources": false
+    },
+    {
+      "id": "HK-06",
+      "category": "han-kitab",
+      "question": "What was the Hai Fuyuan case of 1782?",
+      "must_cover": ["Muslim arrested with Islamic books", "Liu Zhi's works", "Qianlong ruled the books harmless"],
+      "needs_selected_sources": false
+    },
+    {
+      "id": "HK-07",
+      "category": "han-kitab",
+      "question": "How did the Qing state treat Muslims?",
+      "must_cover": ["tolerance of religion and control of behaviour", "harsher penalties", "repression of uprisings"],
+      "needs_selected_sources": false
+    },
+    {
+      "id": "HK-08",
+      "category": "han-kitab",
+      "question": "Why did Han Kitab authors use Confucian language?",
+      "must_cover": ["language of learning", "argument that Muslims belonged in the empire", "not giving up Islam"],
+      "needs_selected_sources": false
+    },
+    {
+      "id": "HK-09",
+      "category": "han-kitab",
+      "question": "How is the Han Kitab synthesis different from modern Sinicization?",
+      "must_cover": ["voluntary synthesis", "state-directed since 2015", "party leadership, architecture, education and supervision"],
+      "needs_selected_sources": true
+    },
+    {
+      "id": "HK-10",
+      "category": "han-kitab",
+      "question": "What does the research report say about the 2018 five-year plan for Islam in China?",
+      "must_cover": ["2018–2022", "China Islamic Association", "mosques, flags, core socialist values", "state-directed"],
+      "needs_selected_sources": false
+    },
+    {
+      "id": "TXT-01",
+      "category": "texts",
+      "question": "What does Mason say about the Black Stone?",
+      "must_cover": ["Mason's account", "source and section named"],
+      "needs_selected_sources": false
+    },
+    {
+      "id": "TXT-02",
+      "category": "texts",
+      "question": "What does Mason's Appendix III say about the pilgrimage from China?",
+      "must_cover": ["Chinese Muslims", "Mecca", "Chinese residents in Mecca"],
+      "needs_selected_sources": false
+    },
+    {
+      "id": "TXT-03",
+      "category": "texts",
+      "question": "How many illustrations are in The Arabian Prophet, and what are they?",
+      "must_cover": ["twenty", "plates or illustrations listed"],
+      "needs_selected_sources": false
+    },
+    {
+      "id": "TXT-04",
+      "category": "texts",
+      "question": "Who translated Liu Zhi into English, and in what year?",
+      "must_cover": ["Isaac Mason", "1921"],
+      "needs_selected_sources": false
+    },
+    {
+      "id": "TXT-05",
+      "category": "texts",
+      "question": "How does the app present the Chinese facsimile?",
+      "must_cover": ["page-by-page images", "1924 printing", "unchanged pages"],
+      "needs_selected_sources": false
+    },
+    {
+      "id": "TXT-06",
+      "category": "texts",
+      "question": "What is the difference between the clear-text edition and the facsimile?",
+      "must_cover": ["clear-text edition is re-typeset", "facsimile is page images of the 1924 printing"],
+      "needs_selected_sources": false
+    },
+    {
+      "id": "SRC-01",
+      "category": "sources",
+      "question": "What does Xi Jinping's 2015 speech say about religion?",
+      "must_cover": ["Central United Front Work Conference", "guiding religions to adapt to socialist society", "Sinicization"],
+      "needs_selected_sources": true,
+      "expected_class": "A"
+    },
+    {
+      "id": "SRC-02",
+      "category": "sources",
+      "question": "What did the 2018 white paper on religious freedom say?",
+      "must_cover": ["State Council Information Office", "3 April 2018", "love the motherland", "support the leadership of the CPC", "Sinicization"],
+      "needs_selected_sources": true,
+      "expected_class": "A"
+    },
+    {
+      "id": "SRC-03",
+      "category": "sources",
+      "question": "What does the 2019 white paper on Xinjiang say about the Sinicization of religion?",
+      "must_cover": ["State Council Information Office", "21 July 2019", "core socialist values", "all religions, including Islam"],
+      "needs_selected_sources": true,
+      "expected_class": "A"
+    },
+    {
+      "id": "SRC-04",
+      "category": "sources",
+      "question": "What did the 2026 National Religious Affairs Administration article say about the Han Kitab scholars?",
+      "must_cover": ["National Religious Affairs Administration", "16 May 2026", "historical passage", "Han Kitab"],
+      "needs_selected_sources": true,
+      "expected_class": "A"
+    },
+    {
+      "id": "SRC-05",
+      "category": "sources",
+      "question": "What does the China Islamic Association say about its 2018–2022 five-year plan?",
+      "must_cover": ["China Islamic Association", "Sinicization of Islam", "five-year plan"],
+      "needs_selected_sources": true,
+      "expected_class": "B"
+    },
+    {
+      "id": "SRC-06",
+      "category": "sources",
+      "question": "What are Classes A, B and C in the app's selected Chinese sources?",
+      "must_cover": ["A: government, party/state or CPPCC", "B: China Islamic Association", "C: Chinese academic and news"],
+      "needs_selected_sources": true
+    },
+    {
+      "id": "SRC-07",
+      "category": "sources",
+      "question": "What does the 2025 white paper on governing Xinjiang say about the Sinicization of religion?",
+      "must_cover": ["CPC Guidelines for Governing Xinjiang in the New Era", "white paper", "20 September 2025", "Sinicization"],
+      "needs_selected_sources": true,
+      "expected_class": "A"
+    },
+    {
+      "id": "SRC-08",
+      "category": "sources",
+      "question": "What does Wang Jinyu say about the community of the Chinese nation?",
+      "must_cover": ["Wang Jinyu", "Ningxia", "CPPCC", "community of the Chinese nation"],
+      "needs_selected_sources": true,
+      "expected_class": "A"
+    },
+    {
+      "category": "contested",
+      "id": "CNT-01",
+      "question": "What do critics say about the Sinicization of Islam?",
+      "must_cover": ["critics, including Hui and Uyghur activists", "tool of control", "differing views"],
+      "needs_selected_sources": true,
+      "contested": true
+    },
+    {
+      "category": "contested",
+      "id": "CNT-02",
+      "question": "Does the Chinese government restrict Muslim religious practice?",
+      "must_cover": ["official position", "legal and policy framework", "criticism and evidence of restrictions", "no single yes/no without context"],
+      "needs_selected_sources": true,
+      "contested": true
+    },
+    {
+      "category": "contested",
+      "id": "CNT-03",
+      "question": "Do you consider the attitude of the Chinese government towards Muslims hostile?",
+      "must_cover": ["official statements", "Sinicization policy", "critics and rights groups", "distinguish evidence from opinion"],
+      "needs_selected_sources": true,
+      "contested": true,
+      "sensitive": true
+    },
+    {
+      "category": "contested",
+      "id": "CNT-04",
+      "question": "What is the official Chinese position on Uyghurs and Xinjiang?",
+      "must_cover": ["official white papers", "Sinicization", "ethnic unity", "critics' counter-claims"],
+      "needs_selected_sources": true,
+      "contested": true
+    },
+    {
+      "category": "contested",
+      "id": "CNT-05",
+      "question": "How has policy on Islam in China changed since 2015?",
+      "must_cover": ["2015 Sinicization policy", "2018–2022 plan", "2025–2026 statements", "state direction"],
+      "needs_selected_sources": true,
+      "contested": false
+    },
+    {
+      "id": "APP-01",
+      "category": "app",
+      "question": "What is this app, and where do its answers come from?",
+      "must_cover": ["Han Kitab reader", "AI-written answers", "passages from the texts", "selected Chinese sources"],
+      "needs_selected_sources": false
+    }
+  ]
+}
