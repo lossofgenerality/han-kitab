@@ -11,6 +11,8 @@ Computational Classnotes · © Computational Classnotes · CC BY-NC-SA 4.0
 
 **Ask model update, 30 December 2026, 03:49 UTC.** Ask now calls CCN's Anthropic endpoint at `https://freeform.compdatanotes.com/api/ai/han-kitab-anthropic/messages`; the key and model stay on the sealed CCN key page, the app sends neither, and it asks for 8,000 tokens including thinking. The two contested China questions that the first model refused now answer with attributed sources.
 
+**Ask assessment update, 30 December 2026, 05:57 UTC.** At Dara's word, the Guide's rule against a personal verdict was removed. It now gives its own assessment where the evidence warrants one, while keeping source, class and general-knowledge labels.
+
 | | Latest file |
 |---|---|
 | App | `index.html` (one fixed address: https://lossofgenerality.github.io/han-kitab/) |
