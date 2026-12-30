@@ -9,6 +9,8 @@ Computational Classnotes · © Computational Classnotes · CC BY-NC-SA 4.0
 
 **Ask quality update, 30 December 2026, 03:05 UTC.** Ask now removes duplicate search hits, ranks passages with term rarity and source-class/date weighting, sends the full selected Chinese source set (Classes A–C) with contemporary questions, and keeps the research report's critical view on questions about criticism, control or rights. If the AI declines a question, the app says so and shows matching passages. The 30-question evaluation set is in `evals/ask_v001.json`.
 
+**Ask model update, 30 December 2026, 03:49 UTC.** Ask now calls CCN's Anthropic endpoint at `https://freeform.compdatanotes.com/api/ai/han-kitab-anthropic/messages`; the key and model stay on the sealed CCN key page, the app sends neither, and it asks for 8,000 tokens including thinking. The two contested China questions that the first model refused now answer with attributed sources.
+
 | | Latest file |
 |---|---|
 | App | `index.html` (one fixed address: https://lossofgenerality.github.io/han-kitab/) |

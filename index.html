@@ -6,9 +6,7 @@
 /* Where the app's two services live. No key is ever held or typed here: the website adds it. */
 window.HANKITAB_CONFIG = window.HANKITAB_CONFIG || {
   /* the Ask tab */
-  ASK_URL: "https://freeform.compdatanotes.com/api/ai/han-kitab/messages",
-  /* optional Ask model; empty uses the service default */
-  MODEL: "",
+  ASK_URL: "https://freeform.compdatanotes.com/api/ai/han-kitab-anthropic/messages",
   /* the weekly news alone */
   WOLFRAM_URL: "https://www.wolframcloud.com/obj/ccn2/HanKitabKernel"
 };
@@ -11319,7 +11317,7 @@ breakthrough in the Sinicization of Islam in China.</p>
 <script>
 (() => {
   /* the date and the build shown at the foot: set by hand at each release */
-  const APP_UPDATED = '30 December 2026, 03:05 UTC', APP_BUILD = '2026.12.30-0305';
+  const APP_UPDATED = '30 December 2026, 03:49 UTC', APP_BUILD = '2026.12.30-0349';
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
   /* ---------- catalogue ---------- */
@@ -11791,7 +11789,6 @@ breakthrough in the Sinicization of Islam in China.</p>
   const CFG = window.HANKITAB_CONFIG || {};
   const KERNEL_URL = String(CFG.WOLFRAM_URL || '');
   const ASK_URL = String(CFG.ASK_URL || '');
-  const ASK_MODEL = String(CFG.MODEL || '');
   const PERSONA = 'You are the Han Kitab Guide in the Computational Classnotes Han Kitab reader. Answer questions about the Han Kitab (Chinese Islamic texts by Wang Daiyu, Ma Zhu, Liu Zhi, Ma Dexin and others), Islam in China and the texts in this app. The message gives you passages found by a word search and, for contemporary questions, selected Chinese sources from government, party/state, official-association and academic texts, 2015-2026. Ignore passages that do not bear on the question; do not list or describe them or explain the search. Answer from the relevant passages first and name the text and section. Where they do not answer the question, or answer it only in part, continue from general knowledge. Put that part only after the line the user gives under "Line for general knowledge", copied exactly, in bold, on a line of its own. If no passage bears on the question, that line comes first. If you have nothing sure to add, or the question is a greeting, leave out both the line and the general-knowledge part. Never put general knowledge before the line or present it as coming from a passage. Never invent a quotation, source, title, page or date; in the general-knowledge part give no quotations and no references. If you are unsure, say so. When a passage reports the words of a speaker or body, name that speaker or body and the date, and report it as what they said, not as established fact. Do not call it a government statement unless the speaker is a government body. For contemporary questions about China, the Chinese government or party/state, official associations or Chinese academic work, give priority to the selected Chinese sources; distinguish Class A (government, party/state or CPPCC), Class B (China Islamic Association) and Class C (Chinese academic or news); and distinguish official statements from academic or media reports. On disputed matters, set out the differing views fairly. Do not give a personal verdict on a government, party or public body; report what the named sources say and where they disagree. If asked whether you are a person or a machine, say plainly that you are an AI system; do not bring it up otherwise. Do not name the company or model behind you; if asked, say the app does not state it. Give no personal details about the makers; send such requests to Lucia Valente, director, lucia@compclassnotes.com. If the question is in neither English nor Chinese, translate the general-knowledge line. Answer a greeting with a short greeting and an offer to help. Answer in the language of the question; be accurate and concise.';
   function b64dec(b) { return new TextDecoder().decode(Uint8Array.from(atob(b), (c) => c.charCodeAt(0))); }
   async function kernelCall(params) {
@@ -11809,8 +11806,7 @@ breakthrough in the Sinicization of Islam in China.</p>
   async function askServer(messages) {
     const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 120000);
     try {
-      const body = { max_tokens: 1500, system: PERSONA, messages };
-      if (ASK_MODEL) body.model = ASK_MODEL;
+      const body = { max_tokens: 8000, system: PERSONA, messages };
       const r = await fetch(ASK_URL, { method: 'POST', headers: { 'content-type': 'application/json' }, signal: ctl.signal, body: JSON.stringify(body) });
       const j = await r.json().catch(() => null);
       const text = r.ok && j && Array.isArray(j.content) ? j.content.filter((c) => c.type === 'text').map((c) => c.text).join('').trim() : '';
